@@ -1,4 +1,6 @@
+mod create;
 use crate::sample::*;
+use create::{CreateGame, LOCAL_PLAYER};
 use hg::ui::{
     button::{Button, ButtonVariant},
     carousel::*,
@@ -15,7 +17,6 @@ const CHIP: &str =
 #[derive(Clone, Copy, PartialEq)]
 enum Panel {
     Filter,
-    New,
     Challenge(Challenge),
     Game(Game),
 }
@@ -112,7 +113,7 @@ fn Board(game: Game) -> impl IntoView {
 pub fn Home() -> impl IntoView {
     let overlay = Overlay {
         node: NodeRef::new(),
-        panel: RwSignal::new(Panel::New),
+        panel: RwSignal::new(Panel::Filter),
     };
     let items = RwSignal::new(challenges());
     let games = RwSignal::new(GAMES.to_vec());
@@ -134,8 +135,16 @@ pub fn Home() -> impl IntoView {
     });
     let last = move || rows.get().len().saturating_sub(1) / 5;
     let current = move || page.get().min(last());
-    let draft = RwSignal::new(true);
-    let rated = RwSignal::new(true);
+    let publish = Callback::new(move |challenge: Challenge| {
+        items.update(|list| {
+            list.retain(|c| c.player != LOCAL_PLAYER);
+            list.insert(0, challenge);
+        });
+        filter.set(None);
+        sort.set(None);
+        page.set(0);
+        window().scroll_to_with_x_and_y(0.0, 0.0);
+    });
     let dialog = overlay.node;
     view! {
     <main class="mx-auto max-w-3xl px-3 pb-16">
@@ -181,19 +190,24 @@ pub fn Home() -> impl IntoView {
     <CarouselPrevious class="left-2 hidden md:flex disabled:hidden"/><CarouselNext class="right-5 hidden md:flex disabled:hidden"/>
     </Carousel>
     </section>
-    <div class="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-height)+12px)] mx-auto flex max-w-3xl justify-end px-3">
-    <Button class="pointer-events-auto h-10 w-[122px] px-2 shadow-lg" on:click=move |_|overlay.open(Panel::New)><img class="size-4" src="assets/icons/new-game.svg" alt=""/>"New Game"</Button>
-    </div>
+    <CreateGame publish existing=Signal::derive(move || items.with(|list| list.iter().any(|c| c.player == LOCAL_PLAYER)))/>
     </main>
     <dialog node_ref=dialog aria-labelledby="sheet-title" class="fixed inset-x-0 top-auto bottom-0 m-0 mx-auto max-h-[90dvh] w-full max-w-lg rounded-t-2xl border bg-background p-4 pb-8 text-foreground backdrop:bg-black/70 backdrop:backdrop-blur-sm">
     <div class="mb-5 flex items-center justify-between">
-    <SheetTitle class="text-h3" attr:id="sheet-title">{move||match overlay.panel.get(){Panel::Filter=>"Time control",Panel::New=>"New Game",Panel::Challenge(_)=>"Challenge",Panel::Game(_)=>"Game preview"}}</SheetTitle>
+    <SheetTitle class="text-h3" attr:id="sheet-title">{move||match overlay.panel.get(){Panel::Filter=>"Time control",Panel::Challenge(_)=>"Challenge",Panel::Game(_)=>"Game preview"}}</SheetTitle>
     <button class=CONTROL aria-label="Close" on:click=move |_|overlay.close()><icons::X size=16/></button>
     </div>
     <SheetBody>
     {move||match overlay.panel.get(){
     Panel::Filter=>[("All",None),("Blitz · 5+4",Some(true)),("Bullet · 1+2",Some(false))].into_iter().map(|(label,value)|view!{
     <button class=ROW class:bg-muted=move||filter.get()==value on:click=move |_|{filter.set(value);page.set(0);overlay.close();}>{label}</button>}).collect_view().into_any(),
+    Panel::Challenge(item) if item.player==LOCAL_PLAYER =>view!{
+        <p>{format!("Full · {} · {} · Opponent rating ±{}",item.mode(),item.clock(),item.rating_range.unwrap_or(500))}</p>
+        <Button class="w-full" variant=ButtonVariant::Outline on:click=move |_| {
+            items.update(|list| list.retain(|c| c.player!=LOCAL_PLAYER));
+            overlay.close();
+        }>"Withdraw challenge"</Button>
+    }.into_any(),
     Panel::Challenge(item)=>view!{
     <p>{format!("Accept the challenge from {}?",item.player.name)}</p>
     <div class="flex items-center gap-3">
@@ -209,14 +223,6 @@ pub fn Home() -> impl IntoView {
     }>"Accept"</Button>
     </div>}.into_any(),
     Panel::Game(game)=>view!{<Board game/><p class="text-p-small-thin text-muted-foreground">{format!("{} · {} · Sample position",if game.rated{"Rated"}else{"Casual"},if game.blitz{"5+4"}else{"1+2"})}</p>}.into_any(),
-    Panel::New=>view!{
-    <label class="flex justify-between">"Time control"<select class="rounded-md bg-muted px-3 py-1" on:change=move|ev|draft.set(event_target_value(&ev)=="blitz")><option value="blitz" selected=draft.get()>"Blitz · 5+4"</option><option value="bullet" selected=!draft.get()>"Bullet · 1+2"</option></select></label>
-    <label class="flex justify-between">"Rated"<input type="checkbox" class="size-5 accent-primary" prop:checked=rated.get() on:change=move|ev|rated.set(event_target_checked(&ev))/></label>
-    <Button class="w-full" on:click=move |_|{
-    let game=Game{players:[Player{name:"You",rating:1500,avatar:0},PLAYERS[7]],board:if draft.get(){0}else{1},blitz:draft.get(),rated:rated.get()};
-    games.update(|list|list.insert(0,game));game_sort.set(None);overlay.open(Panel::Game(game));
-    }>"Start demo game"</Button>
-    }.into_any()
     }}
     </SheetBody>
     </dialog>

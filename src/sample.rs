@@ -45,6 +45,7 @@ pub struct Challenge {
     pub player: Player,
     pub blitz: bool,
     pub rated: bool,
+    pub rating_range: Option<u16>,
 }
 impl Challenge {
     pub fn clock(self) -> &'static str {
@@ -62,6 +63,7 @@ pub fn challenges() -> Vec<Challenge> {
             player,
             blitz: matches!(i, 0 | 2 | 5 | 7 | 9),
             rated: i < 6 || i == 8,
+            rating_range: None,
         })
         .collect()
 }

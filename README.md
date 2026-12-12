@@ -10,7 +10,7 @@ Install stable Rust, add the browser target with `rustup target add wasm32-unkno
 
 Build the static site with `trunk build --release --dist target/site`. The output contains the HTML, JavaScript, WebAssembly, CSS, and local assets. Serve it over HTTP.
 
-To publish a new build from a linked Vercel CLI workspace, run `npx vercel deploy target/site --prod`. Verify the project and account when linking a new workspace.
+For Vercel, use the repository root as the project root. `vercel.json` selects the Other preset and runs `scripts/vercel-build.sh` to build the static site into `dist/`. The app needs no environment variables.
 
 ## Credits
 
