@@ -1,9 +1,10 @@
-use crate::sample::{COMMUNITY, Player};
-use hg::ui::pagination::PaginationNav;
+use crate::sample::{COMMUNITY, Player, TIME_CONTROLS};
+use hg::ui::dropdown_menu::{
+    DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem,
+    DropdownMenuTrigger,
+};
+use hg::ui::input::{Input, InputType};
 use leptos::prelude::*;
-
-const PAGE_SIZE: usize = 10;
-const CONTROL: &str = "grid size-9 cursor-pointer place-items-center rounded-[10px] border hover:bg-muted disabled:cursor-default disabled:opacity-40";
 
 #[component]
 fn DiscordCard() -> impl IntoView {
@@ -38,15 +39,15 @@ enum Sort {
     Lowest,
 }
 
-fn directory(top: bool, blitz: bool, query: &str, sort: Sort) -> Vec<Player> {
+fn directory(top: bool, control: usize, query: &str, sort: Sort) -> Vec<Player> {
     let search = query.trim().to_lowercase();
     let mut players: Vec<_> = COMMUNITY
         .iter()
         .copied()
-        .filter(|(p, _, _)| top || p.name.to_lowercase().contains(&search))
-        .map(|(mut p, bullet, blitz_rating)| {
+        .filter(|(p, _)| top || p.name.to_lowercase().contains(&search))
+        .map(|(mut p, ratings)| {
             if top {
-                p.rating = if blitz { blitz_rating } else { bullet };
+                p.rating = ratings[control];
             }
             p
         })
@@ -62,15 +63,10 @@ fn directory(top: bool, blitz: bool, query: &str, sort: Sort) -> Vec<Player> {
 #[component]
 pub fn Community() -> impl IntoView {
     let top = RwSignal::new(false);
-    let blitz = RwSignal::new(false);
+    let control = RwSignal::new(0usize);
     let query = RwSignal::new(String::new());
     let sort = RwSignal::new(Sort::Original);
-    let page = RwSignal::new(0usize);
-    let players = Memo::new(move |_| directory(top.get(), blitz.get(), &query.get(), sort.get()));
-    let switch = move |ranked| {
-        top.set(ranked);
-        page.set(0);
-    };
+    let players = Memo::new(move |_| directory(top.get(), control.get(), &query.get(), sort.get()));
     let cycle_sort = move |_| {
         sort.update(|s| {
             *s = match s {
@@ -79,7 +75,6 @@ pub fn Community() -> impl IntoView {
                 Sort::Lowest => Sort::Original,
             }
         });
-        page.set(0);
     };
     view! {
         <main class="mx-auto max-w-3xl px-3 pb-5">
@@ -89,14 +84,13 @@ pub fn Community() -> impl IntoView {
             </header>
             <DiscordCard/>
             <section aria-label="Players" class="mt-8 text-p-base-thick">
-                <div class="flex h-8 items-center justify-end gap-2">
+                <div class="flex items-center justify-between gap-2" class:h-9=move || top.get() class:h-8=move || !top.get()>
                     <label class="relative flex min-w-0 flex-1 items-center gap-2" hidden=move || top.get()>
                         <svg class="size-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                             <circle cx="11" cy="11" r="8"/><path d="m17 17 4 4"/>
                         </svg>
-                        <input type="search" aria-label="Search by name" placeholder="Search by name..."
-                            class="peer min-w-0 flex-1 bg-transparent placeholder:text-foreground focus-visible:outline-ring max-[374px]:placeholder:text-transparent"
-                            on:input=move |ev| {query.set(event_target_value(&ev));page.set(0);}/>
+                        <Input r#type=InputType::Search bind_value=query attr:aria-label="Search by name" placeholder="Search by name..."
+                            class="peer h-8 min-w-0 flex-1 rounded-[6px] border-0 bg-transparent px-0 py-0 text-p-base-thick shadow-none placeholder:text-foreground dark:bg-transparent max-[374px]:placeholder:text-transparent"/>
                         <span aria-hidden="true" class="pointer-events-none absolute left-8 hidden max-[374px]:peer-placeholder-shown:block">"Search"</span>
                     </label>
                     <button hidden=move || top.get() aria-label="Sort online players by rating"
@@ -106,27 +100,33 @@ pub fn Community() -> impl IntoView {
                             <path d="M5 14V2L2 5M5 2l3 3m3-3v12l-3-3m3 3 3-3"/>
                         </svg>
                     </button>
-                    <label hidden=move || !top.get() class="relative">
-                        <select aria-label="Time control" class="h-8 w-20 cursor-pointer appearance-none rounded-lg border bg-background pl-1.5"
-                            on:change=move |ev| {blitz.set(event_target_value(&ev)=="blitz");page.set(0);}>
-                            <option value="bullet">"Bullet"</option>
-                            <option value="blitz">"Blitz"</option>
-                        </select>
-                        <icons::ChevronDown size=22 attr:class="pointer-events-none absolute top-1 right-1.5"/>
-                    </label>
-                    <div class="grid h-8 w-[113px] shrink-0 grid-cols-[43px_66px] rounded-md border p-px" role="group" aria-label="Player list">
+                    <div hidden=move || !top.get()>
+                        <DropdownMenu native=true>
+                            <DropdownMenuTrigger attr:aria-label="Time control" class="h-8 min-w-20 cursor-pointer gap-1 rounded-[8px] border-border bg-transparent px-[5px] py-0 text-p-base-thick">
+                                {move || TIME_CONTROLS[control.get()]}
+                                <icons::ChevronDown size=24 attr:class="size-6"/>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent class="ranking-menu bg-background text-foreground">
+                                <DropdownMenuRadioGroup value=control>
+                                    {TIME_CONTROLS.into_iter().enumerate().map(|(i,label)| view! {
+                                        <DropdownMenuRadioItem value=i>{label}</DropdownMenuRadioItem>
+                                    }).collect_view()}
+                                </DropdownMenuRadioGroup>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </div>
+                    <div class="grid h-8 w-[113px] shrink-0 rounded-[8px] border p-px shadow-[0_4px_4px_#0006]" class=("grid-cols-[47px_62px]",move || top.get()) class=("grid-cols-[43px_66px]",move || !top.get()) role="group" aria-label="Player list">
                         {[(true,"Top"),(false,"Online")].map(|(ranked,label)| view! {
-                            <button class="cursor-pointer rounded-[6px] aria-pressed:bg-primary"
+                            <button class="cursor-pointer aria-pressed:rounded-[6px] aria-pressed:bg-primary"
                                 aria-pressed=move || (top.get()==ranked).to_string()
-                                on:click=move |_| switch(ranked)>{label}</button>
+                                on:click=move |_| top.set(ranked)>{label}</button>
                         }).collect_view()}
                     </div>
                 </div>
-                <ol class="mt-2 border-t" class:mt-3=move || top.get() aria-live="polite">
+                <ol class="mt-2 border-t" aria-live="polite">
                     {move || {
-                        let start = page.get()*PAGE_SIZE;
                         let ranked = top.get();
-                        players.get().into_iter().enumerate().skip(start).take(PAGE_SIZE).map(|(i,p)| view! {
+                        players.get().into_iter().enumerate().map(|(i,p)| view! {
                             <li class="flex items-center gap-2 border-b py-2">
                                 {ranked.then(|| view! {<span class="grid size-8 place-items-center rounded-lg border">{i+1}</span>})}
                                 <img class=if ranked && i==0 {"size-8 rounded-full"} else {"size-9 rounded-full"}
@@ -137,12 +137,6 @@ pub fn Community() -> impl IntoView {
                     }}
                 </ol>
                 {move || players.with(Vec::is_empty).then(|| view! {<p class="py-6 text-center text-muted-foreground">"No players found."</p>})}
-                <PaginationNav class="mt-2 justify-end gap-2" attr:aria-label="Player pages">
-                    <button class=CONTROL aria-label="Previous players" disabled=move || page.get()==0
-                        on:click=move |_| page.update(|p| *p=p.saturating_sub(1))><icons::ChevronLeft size=16/></button>
-                    <button class=CONTROL aria-label="Next players" disabled=move || { (page.get()+1)*PAGE_SIZE >= players.with(Vec::len) }
-                        on:click=move |_| page.update(|p| *p+=1)><icons::ChevronRight size=16/></button>
-                </PaginationNav>
             </section>
         </main>
     }

@@ -1,5 +1,26 @@
 @import "tailwindcss" source("./src");
+@import "./src/ui/sonner.css";
 @source "./index.html";
+
+.sheet-dropdown {
+  margin: auto;
+  width: min(90vw, 28rem);
+  max-height: 45dvh;
+  overflow-y: auto;
+  @supports (position-area: bottom) {
+    inset: auto;
+    margin: 4px 0;
+    position-area: bottom;
+    position-try-fallbacks: flip-block;
+    width: anchor-size(width);
+    &.ranking-menu {
+      position-area: bottom span-right;
+      justify-self: start;
+      width: max-content;
+      min-width: anchor-size(width);
+    }
+  }
+}
 
 @utility bottom-sheet {
   @apply mx-auto w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-[8px] border bg-background px-3 pt-6 text-foreground;
@@ -84,6 +105,10 @@
   --color-destructive: var(--color-accent-red);
   --color-warning: var(--color-accent-yellow);
   --color-success: var(--color-accent-green);
+  --color-success-foreground: var(--color-foreground);
+  --color-warning-foreground: var(--color-background);
+  --color-info: #2563eb;
+  --color-info-foreground: var(--color-foreground);
   --radius-md: 0.75rem;
 }
 

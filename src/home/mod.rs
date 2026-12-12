@@ -18,7 +18,6 @@ const CHIP: &str =
 enum Panel {
     Filter,
     Challenge(Challenge),
-    Game(Game),
 }
 #[derive(Clone, Copy)]
 struct Overlay {
@@ -36,6 +35,19 @@ impl Overlay {
         if let Some(d) = self.node.get() {
             d.close();
         }
+    }
+}
+
+#[component]
+fn ClockIcon(clock: &'static str, class: &'static str) -> impl IntoView {
+    match clock {
+        "1+2" => view! {<img class=class alt="Bullet" src="assets/icons/bullet.svg"/>}.into_any(),
+        "3+3" | "5+4" => view! {<img class=class alt="Blitz" src="assets/icons/blitz.svg"/>}.into_any(),
+        _ => view! {
+            <svg class=class viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>
+            </svg>
+        }.into_any(),
     }
 }
 
@@ -88,7 +100,7 @@ fn ChallengeRow(item: Challenge, overlay: Overlay) -> impl IntoView {
     <img class="size-10 rounded-full" src=format!("assets/home/player{}.png",p.avatar) alt=""/>
     <span class="mr-auto min-w-0"><span class="block truncate">{p.name}</span>{p.rating}</span>
     <span class=CHIP>"Full"</span><span class=CHIP>{item.mode()}</span>
-    <span class=CHIP><img class="size-3" alt=if item.blitz{"Blitz"}else{"Bullet"} src=if item.blitz{"assets/icons/blitz.svg"}else{"assets/icons/bullet.svg"}/>{item.clock()}</span>
+    <span class=CHIP><ClockIcon clock=item.clock class="size-3"/>{item.clock}</span>
     </button>}
 }
 
@@ -116,15 +128,14 @@ pub fn Home() -> impl IntoView {
         panel: RwSignal::new(Panel::Filter),
     };
     let items = RwSignal::new(challenges());
-    let games = RwSignal::new(GAMES.to_vec());
-    let filter = RwSignal::new(None::<bool>);
+    let filter = RwSignal::new(None::<&str>);
     let sort = RwSignal::new(None::<bool>);
     let game_sort = RwSignal::new(None::<bool>);
     let page = RwSignal::new(0usize);
     let rows = Memo::new(move |_| {
         let mut list = items.get();
         let speed = filter.get();
-        list.retain(|c| speed.is_none_or(|b| b == c.blitz));
+        list.retain(|c| speed.is_none_or(|b| b == c.clock));
         if let Some(desc) = sort.get() {
             list.sort_by_key(|c| c.player.rating);
             if desc {
@@ -181,7 +192,7 @@ pub fn Home() -> impl IntoView {
     <Carousel class="-mr-3">
     <CarouselContent class="ml-0 gap-3 pr-3">
     {move||{
-    let mut list=games.get();
+    let mut list=GAMES.to_vec();
     if let Some(desc)=game_sort.get(){list.sort_by_key(|g|g.players[0].rating.max(g.players[1].rating));if desc{list.reverse();}}
     list.into_iter().map(|game|view!{
     <CarouselItem class="max-w-[220px] basis-[220px] pl-0">
@@ -204,15 +215,15 @@ pub fn Home() -> impl IntoView {
     </main>
     <dialog node_ref=dialog aria-labelledby="sheet-title" class="bottom-sheet fixed inset-x-0 top-auto bottom-0 my-0 max-h-[90dvh] backdrop:bg-black/60 backdrop:backdrop-blur-sm">
     <SheetHeader>
-    <SheetTitle attr:id="sheet-title">{move||match overlay.panel.get(){Panel::Filter=>"Time control",Panel::Challenge(_)=>"Challenge",Panel::Game(_)=>"Game preview"}}</SheetTitle>
+    <SheetTitle attr:id="sheet-title">{move||match overlay.panel.get(){Panel::Filter=>"Time control",Panel::Challenge(_)=>"Challenge"}}</SheetTitle>
     <button class="sheet-dismiss" aria-label="Close" on:click=move |_|overlay.close()><icons::X size=16/></button>
     </SheetHeader>
     <SheetBody>
     {move||match overlay.panel.get(){
-    Panel::Filter=>[("All",None),("Blitz · 5+4",Some(true)),("Bullet · 1+2",Some(false))].into_iter().map(|(label,value)|view!{
+    Panel::Filter=>std::iter::once(("All",None)).chain(create::CLOCKS.iter().map(|&time| (time,Some(time)))).map(|(label,value)|view!{
     <button class=ROW class:bg-muted=move||filter.get()==value on:click=move |_|{filter.set(value);page.set(0);overlay.close();}>{label}</button>}).collect_view().into_any(),
     Panel::Challenge(item) if item.player==LOCAL_PLAYER =>view!{
-        <p>{format!("Full · {} · {} · Opponent rating ±{}",item.mode(),item.clock(),item.rating_range.unwrap_or(500))}</p>
+        <p>{format!("Full · {} · {} · Opponent rating ±{}",item.mode(),item.clock,item.rating_range.unwrap_or(500))}</p>
         <Button class=SHEET_ACTION variant=ButtonVariant::Outline on:click=move |_| {
             items.update(|list| list.retain(|c| c.player!=LOCAL_PLAYER));
             overlay.close();
@@ -222,17 +233,12 @@ pub fn Home() -> impl IntoView {
     <SheetDescription>{format!("Accept challenge from {}?",item.player.name)}</SheetDescription>
     <div class="flex items-center gap-2 p-2">
         <img class="size-8 rounded-full" alt="" src=format!("assets/home/player{}.png",item.player.avatar)/>
-        <p class="text-p-small-thick">{format!("{} • Full • {} • {}",item.player.rating,item.mode(),item.clock())}</p>
+        <p class="text-p-small-thick">{format!("{} • Full • {} • {}",item.player.rating,item.mode(),item.clock)}</p>
     </div>
     <div class="grid gap-2">
     <Button variant=ButtonVariant::Outline class=SHEET_CANCEL on:click=move |_|overlay.close()>"Cancel"</Button>
-    <Button class=SHEET_ACTION on:click=move |_|{
-    items.update(|list|list.retain(|c|*c!=item));
-    let game=Game{players:[item.player,Player{name:"You",rating:1500,avatar:0}],board:item.player.avatar%3,blitz:item.blitz,rated:item.rated};
-    games.update(|list|list.insert(0,game));game_sort.set(None);overlay.open(Panel::Game(game));
-    }>"Accept"</Button>
+    <create::Unavailable label="Accept" primary=true/>
     </div>}.into_any(),
-    Panel::Game(game)=>view!{<Board game/><p class="text-p-small-thin text-muted-foreground">{format!("{} · {} · Sample position",if game.rated{"Rated"}else{"Casual"},if game.blitz{"5+4"}else{"1+2"})}</p>}.into_any(),
     }}
     </SheetBody>
     </dialog>

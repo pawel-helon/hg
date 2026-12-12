@@ -63,6 +63,7 @@ where
 {
     let ctx = expect_context::<DropdownMenuRadioContext<T>>();
 
+    let menu = use_context::<DropdownMenuContext>().filter(|ctx| ctx.native);
     let value_for_check = value.clone();
     let value_for_click = value;
     let is_selected = move || ctx.value_signal.get() == value_for_check;
@@ -71,6 +72,21 @@ where
         "group inline-flex gap-2 items-center w-full rounded-sm pl-2 pr-2 py-1.5 text-sm cursor-pointer no-underline transition-colors duration-200 text-popover-foreground hover:bg-accent hover:text-accent-foreground [&_svg:not([class*='size-'])]:size-4",
         class
     );
+
+    if let Some(menu) = menu {
+        return view! {
+            <li class="list-none">
+                <button type="button" class=merged_class data-name="DropdownMenuRadioItem"
+                    popovertarget=menu.target_id popovertargetaction="hide"
+                    aria-pressed=move || is_selected().to_string()
+                    on:click=move |_| ctx.value_signal.set(value_for_click.clone())>
+                    {children()}
+                    <Check attr:class="ml-auto size-4 opacity-0 group-aria-pressed:opacity-100"/>
+                </button>
+            </li>
+        }
+        .into_any();
+    }
 
     view! {
         <li
@@ -86,7 +102,7 @@ where
             {children()}
             <Check attr:class="ml-auto opacity-0 size-4 text-muted-foreground group-aria-checked:opacity-100" />
         </li>
-    }
+    }.into_any()
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
@@ -194,12 +210,14 @@ pub enum DropdownMenuAlign {
 
 #[derive(Clone)]
 struct DropdownMenuContext {
+    native: bool,
     target_id: String,
     align: DropdownMenuAlign,
 }
 
 #[component]
 pub fn DropdownMenu(
+    #[prop(optional)] native: bool,
     children: Children,
     #[prop(default = DropdownMenuAlign::default())] align: DropdownMenuAlign,
 ) -> impl IntoView {
@@ -207,6 +225,7 @@ pub fn DropdownMenu(
 
     let ctx = DropdownMenuContext {
         target_id: dropdown_target_id,
+        native,
         align,
     };
 
@@ -272,6 +291,7 @@ pub fn DropdownMenuTrigger(
             type="button"
             class=button_class
             data-name="DropdownMenuTrigger"
+            popovertarget=ctx.native.then(|| ctx.target_id.clone())
             data-dropdown-trigger=ctx.target_id
             tabindex="0"
         >
@@ -296,6 +316,19 @@ pub fn DropdownMenuContent(
     #[prop(default = DropdownMenuPosition::default())] position: DropdownMenuPosition,
 ) -> impl IntoView {
     let ctx = expect_context::<DropdownMenuContext>();
+
+    if ctx.native {
+        let class = tw_merge!(
+            "sheet-dropdown rounded-md border bg-card p-1 shadow-md",
+            class
+        );
+        return view! {
+            <div data-name="DropdownMenuContent" popover="auto" id=ctx.target_id class=class>
+                {children()}
+            </div>
+        }
+        .into_any();
+    }
 
     let base_classes = "z-50 p-1 rounded-md border bg-card shadow-md h-fit fixed transition-all duration-200 data-[state=closed]:opacity-0 data-[state=closed]:scale-95 data-[state=open]:opacity-100 data-[state=open]:scale-100";
     let width_class = match ctx.align {
@@ -540,7 +573,7 @@ pub fn DropdownMenuContent(
                 target_id_for_script,
             )}
         </script>
-    }
+    }.into_any()
 }
 
 #[component]

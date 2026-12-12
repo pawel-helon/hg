@@ -1,73 +1,91 @@
+use super::ClockIcon;
 use crate::sample::{Challenge, Player};
 use hg::ui::{
     button::{Button, ButtonVariant},
+    dropdown_menu::*,
     popover::{Popover, PopoverContent, PopoverDescription, PopoverTrigger},
     sheet::{SHEET_ACTION, SHEET_CANCEL, SheetBody, SheetHeader, SheetTitle},
+    sonner::toast_success,
 };
 use leptos::prelude::*;
-use std::time::Duration;
+
+pub(super) const CLOCKS: &[&str] = &["1+2", "3+3", "5+4", "10+10", "20+20"];
 
 pub(super) const LOCAL_PLAYER: Player = Player {
     name: "Your Name",
     rating: 2200,
     avatar: 5,
 };
-const FIELD: &str = "h-9 w-full appearance-none rounded-[6px] border bg-background px-[9px] text-p-base-thick text-foreground";
-
-#[derive(Clone, Copy)]
-struct Settings {
-    rated: bool,
-    range: u16,
-}
-
 #[component]
-fn GameSettings(saved: RwSignal<Settings>, editing: RwSignal<bool>) -> impl IntoView {
-    let draft = RwSignal::new(saved.get_untracked());
-    let save = move |_| {
-        saved.set(draft.get_untracked());
-        editing.set(false);
-    };
+fn SheetDropdown(
+    label: &'static str,
+    options: &'static [&'static str],
+    selected: RwSignal<usize>,
+    #[prop(optional)] clock: bool,
+) -> impl IntoView {
     view! {
-        <div class="grid gap-2 text-p-small-thin text-subtle">
-            <label class="relative grid gap-0.5">
-                "Variant"
-                <select class=FIELD><option>"Full"</option></select>
-                <icons::ChevronDown size=16 attr:class="pointer-events-none absolute right-2 bottom-2.5 text-foreground"/>
-            </label>
-            <label class="relative grid gap-0.5">
-                "Mode"
-                <select class=FIELD on:change=move |ev| draft.update(|d| d.rated=event_target_value(&ev)=="rated")>
-                    <option value="rated" selected=saved.get_untracked().rated>"Rated"</option>
-                    <option value="casual" selected=!saved.get_untracked().rated>"Casual"</option>
-                </select>
-                <icons::ChevronDown size=16 attr:class="pointer-events-none absolute right-2 bottom-2.5 text-foreground"/>
-            </label>
-            <label class="relative grid gap-0.5">
-                "Opponent rating"
-                <select class=FIELD on:change=move |ev| {
-                    if let Ok(range) = event_target_value(&ev).parse() {
-                        draft.update(|d| d.range=range);
-                    }
-                }>
-                    {[100u16, 200, 300, 400, 500].map(|n| view! {
-                        <option value=n selected=saved.get_untracked().range==n>{format!("± {n}")}</option>
-                    }).collect_view()}
-                </select>
-                <icons::ChevronDown size=16 attr:class="pointer-events-none absolute right-2 bottom-2.5 text-foreground"/>
-            </label>
-        </div>
-        <div class="grid gap-2">
-            <Button class=SHEET_CANCEL variant=ButtonVariant::Outline on:click=move |_|editing.set(false)>"Cancel"</Button>
-            <Button class=SHEET_ACTION on:click=save>"Save"</Button>
+        <div class="grid flex-1 gap-0.5 text-p-small-thin text-subtle">
+            <span class:sr-only=clock>{label}</span>
+            <DropdownMenu native=true>
+                <DropdownMenuTrigger class="w-full gap-2 rounded-[6px] px-[9px] text-p-base-thick text-foreground" attr:aria-label=label>
+                    {if clock {
+                        view! {
+                            {move || view! { <ClockIcon clock=options[selected.get()] class="size-5"/> }}
+                            {move || options[selected.get()].replace('+', " + ")}
+                        }.into_any()
+                    } else {
+                        view! {
+                            <span class="mr-auto">{move || options[selected.get()]}</span>
+                            <icons::ChevronDown size=16/>
+                        }.into_any()
+                    }}
+                </DropdownMenuTrigger>
+                <DropdownMenuContent class="bg-background text-foreground">
+                    <DropdownMenuRadioGroup value=selected>
+                        {options.iter().enumerate().map(|(i,option)| view! {
+                            <DropdownMenuRadioItem value=i>
+                                {if clock {
+                                    match *option {
+                                        "1+2" => "Bullet · 1 + 2",
+                                        "3+3" => "Blitz · 3 + 3",
+                                        "5+4" => "Blitz · 5 + 4",
+                                        _ => *option,
+                                    }
+                                } else { *option }}
+                            </DropdownMenuRadioItem>
+                        }).collect_view()}
+                    </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+            </DropdownMenu>
         </div>
     }
 }
 
 #[component]
-fn Unavailable(label: &'static str) -> impl IntoView {
+fn GameSettings(editing: RwSignal<bool>) -> impl IntoView {
+    view! {
+        <div class="grid gap-2">
+            <SheetDropdown label="Variant" options=&["Full","Basic"] selected=RwSignal::new(0)/>
+            <SheetDropdown label="Mode" options=&["Rated","Casual"] selected=RwSignal::new(0)/>
+            <SheetDropdown label="Opponent rating" options=&["± 100","± 200","± 300","± 400","± 500"] selected=RwSignal::new(4)/>
+        </div>
+        <div class="grid gap-2">
+            <Button class=SHEET_CANCEL variant=ButtonVariant::Outline on:click=move |_|editing.set(false)>"Cancel"</Button>
+            <Unavailable label="Save" primary=true/>
+        </div>
+    }
+}
+
+#[component]
+pub(super) fn Unavailable(label: &'static str, #[prop(optional)] primary: bool) -> impl IntoView {
+    let class = if primary {
+        "h-10 w-full cursor-pointer rounded-[6px] border-0 bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 hover:text-primary-foreground"
+    } else {
+        "w-full cursor-pointer rounded-[6px]"
+    };
     view! {
         <Popover>
-            <PopoverTrigger class="w-full cursor-pointer rounded-[6px]">{label}</PopoverTrigger>
+            <PopoverTrigger class=class>{label}</PopoverTrigger>
             <PopoverContent><PopoverDescription>"This action has been disabled."</PopoverDescription></PopoverContent>
         </Popover>
     }
@@ -77,13 +95,7 @@ fn Unavailable(label: &'static str) -> impl IntoView {
 pub(super) fn CreateGame(publish: Callback<Challenge>, existing: Signal<bool>) -> impl IntoView {
     let dialog = NodeRef::<leptos::html::Dialog>::new();
     let editing = RwSignal::new(false);
-    let saved = RwSignal::new(Settings {
-        rated: true,
-        range: 500,
-    });
-    let blitz = RwSignal::new(false);
-    let toast = RwSignal::new(None::<&'static str>);
-    let timer = StoredValue::new(None::<TimeoutHandle>);
+    let clock = RwSignal::new(0usize);
     let down = RwSignal::new(None::<i32>);
     let dismiss = move || {
         if editing.get_untracked() {
@@ -93,7 +105,6 @@ pub(super) fn CreateGame(publish: Callback<Challenge>, existing: Signal<bool>) -
         }
     };
     let create = move |_| {
-        let settings = saved.get_untracked();
         let message = if existing.get_untracked() {
             "Your challenge has been updated."
         } else {
@@ -101,24 +112,16 @@ pub(super) fn CreateGame(publish: Callback<Challenge>, existing: Signal<bool>) -
         };
         publish.run(Challenge {
             player: LOCAL_PLAYER,
-            blitz: blitz.get_untracked(),
-            rated: settings.rated,
-            rating_range: Some(settings.range),
+            clock: CLOCKS[clock.get_untracked()],
+            rated: true,
+            rating_range: Some(500),
         });
         dismiss();
-        toast.set(Some(message));
-        timer.update_value(|handle| {
-            if let Some(previous) = handle.take() {
-                previous.clear();
-            }
-            *handle =
-                set_timeout_with_handle(move || toast.set(None), Duration::from_millis(1500)).ok();
-        });
+        toast_success(message);
     };
     view! {
         <div class="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-height)+12px)] mx-auto flex max-w-3xl justify-end px-3">
             <Button class="pointer-events-auto h-10 w-[122px] px-2 shadow-lg" on:click=move |_| {
-                toast.set(None);
                 if let Some(node) = dialog.get_untracked() { let _ = node.show_modal(); }
             }>
                 <img class="size-4" src="assets/icons/new-game.svg" alt=""/>"New Game"
@@ -135,7 +138,7 @@ pub(super) fn CreateGame(publish: Callback<Challenge>, existing: Signal<bool>) -
                     down.set(None);
                 }>
                 <SheetHeader class="touch-none">
-                    <SheetTitle attr:id="create-title">"New game"</SheetTitle>
+                    <SheetTitle attr:id="create-title">{move || if editing.get() {"Game Settings"} else {"New game"}}</SheetTitle>
                     <button class="sheet-dismiss" aria-label="Close" on:click=move |_|dismiss()>
                         <icons::X size=16/>
                     </button>
@@ -144,15 +147,7 @@ pub(super) fn CreateGame(publish: Callback<Challenge>, existing: Signal<bool>) -
                     <Show when=move || editing.get() fallback=move || view! {
                         <div class="grid gap-2">
                             <div class="flex gap-2">
-                                <label class="relative flex h-9 flex-1 items-center justify-center gap-2 rounded-[6px] border text-p-base-thick hover:bg-muted focus-within:ring-2 focus-within:ring-ring">
-                                    <img class="size-5" src=move || if blitz.get() {"assets/icons/blitz.svg"} else {"assets/icons/bullet.svg"} alt=""/>
-                                    {move || if blitz.get() {"5 + 4"} else {"1 + 2"}}
-                                    <select aria-label="Time control" class="absolute inset-0 size-full cursor-pointer opacity-0"
-                                        on:change=move |ev| blitz.set(event_target_value(&ev)=="blitz")>
-                                        <option value="bullet" selected=!blitz.get_untracked()>"Bullet · 1 + 2"</option>
-                                        <option value="blitz" selected=blitz.get_untracked()>"Blitz · 5 + 4"</option>
-                                    </select>
-                                </label>
+                                <SheetDropdown label="Time control" options=CLOCKS selected=clock clock=true/>
                                 <button aria-label="Game settings" class="grid h-9 w-10 cursor-pointer place-items-center rounded-[6px] border hover:bg-muted"
                                     on:click=move |_|editing.set(true)>
                                     <icons::Ellipsis attr:class="rotate-90"/>
@@ -164,22 +159,14 @@ pub(super) fn CreateGame(publish: Callback<Challenge>, existing: Signal<bool>) -
                         </div>
                         <div class="grid gap-2">
                             <Unavailable label="Play Bot"/>
-                            <a class="grid h-9 place-items-center rounded-[6px] border text-p-base-thick hover:bg-muted" href="?tab=tournaments" on:click=move |_|dismiss()>"Tournaments"</a>
+                            <Unavailable label="Tournaments"/>
                             <Unavailable label="Custom Game"/>
                         </div>
                     }>
-                        <GameSettings saved editing/>
+                        <GameSettings editing/>
                     </Show>
                 </SheetBody>
             </section>
         </dialog>
-        <div role="status" class="pointer-events-none fixed inset-x-8 top-8 z-40 mx-auto max-w-[311px]">
-            <Show when=move || toast.get().is_some()>
-                <div class="flex items-center gap-2 rounded-[6px] border bg-background p-2 text-p-small-thick shadow-md">
-                    <span class="grid size-4 place-items-center rounded-full bg-white text-black"><icons::Check size=12 stroke_width=3/></span>
-                    {move || toast.get()}
-                </div>
-            </Show>
-        </div>
     }
 }

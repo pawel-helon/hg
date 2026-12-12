@@ -3,6 +3,7 @@ mod home;
 mod navigation;
 mod sample;
 
+use hg::ui::sonner::{SonnerPosition, SonnerToaster};
 use home::Home;
 use leptos::prelude::*;
 use leptos_router::components::Router;
@@ -22,6 +23,7 @@ fn App() -> impl IntoView {
             <div hidden=move || active.get() != Tab::Community><community::Community /></div>
             <SectionPage active />
             <BottomNav active />
+            <SonnerToaster position=SonnerPosition::TopCenter />
         </div>
     }
 }

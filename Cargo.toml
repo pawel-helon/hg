@@ -11,4 +11,4 @@ leptos_router = "0.8"
 leptos_ui = "0.3.22"
 strum = { version = "0.27", features = ["derive"] }
 tw_merge = "0.1.22"
-web-sys = { version = "0.3.107", features = ["HtmlDialogElement"] }
+web-sys = { version = "0.3.107", features = ["CustomEvent", "CustomEventInit", "HtmlDialogElement"] }
