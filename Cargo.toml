@@ -1,0 +1,14 @@
+[package]
+name = "hg"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+icons = { version = "3.63.0", package = "lucide-leptos", features = ["arrows", "notifications", "layout"] }
+leptos = { version = "0.8", features = ["csr"] }
+leptos_router = "0.8"
+leptos_ui = "0.3.22"
+strum = { version = "0.27", features = ["derive"] }
+tw_merge = "0.1.22"
+web-sys = { version = "0.3.107", features = ["HtmlDialogElement"] }

@@ -1,0 +1,27 @@
+mod community;
+mod home;
+mod navigation;
+mod sample;
+
+use home::Home;
+use leptos::prelude::*;
+use leptos_router::components::Router;
+use navigation::{BottomNav, SectionPage, Tab};
+
+fn main() {
+    leptos::mount::mount_to_body(|| view! { <Router><App /></Router> });
+}
+
+#[component]
+fn App() -> impl IntoView {
+    let active = Tab::current();
+    view! {
+        <div class="[--nav-height:calc(63px+env(safe-area-inset-bottom))] pb-[var(--nav-height)]">
+            // Keep Home mounted so switching tabs preserves local challenges and games.
+            <div hidden=move || active.get() != Tab::Home><Home /></div>
+            <div hidden=move || active.get() != Tab::Community><community::Community /></div>
+            <SectionPage active />
+            <BottomNav active />
+        </div>
+    }
+}

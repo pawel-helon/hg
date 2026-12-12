@@ -1,0 +1,24 @@
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="16" height="16" fill="#1E1E1E"/>
+<g id="iPhone X">
+<rect width="375" height="812" transform="translate(-251 -750)" fill="#0C0A09"/>
+<g id="Icon Button - Nova" filter="url(#filter0_d_23_19893)">
+<path d="M-10 -2C-10 -7.52285 -5.52285 -12 0 -12H102C107.523 -12 112 -7.52285 112 -2V18C112 23.5228 107.523 28 102 28H2.86102e-06C-5.52284 28 -10 23.5228 -10 18V-2Z" fill="#6D28D9" shape-rendering="crispEdges"/>
+<g id="Icon">
+<path id="Vector" d="M7.20001 1.46667C7.73334 1.15556 8.26667 1.15556 8.8 1.46667L13.5333 4.2C14.0667 4.51112 14.3333 4.97778 14.3333 5.6V10.4C14.3333 11.0222 14.0667 11.4889 13.5333 11.8L8.8 14.5333C8.26667 14.8444 7.73334 14.8444 7.20001 14.5333L2.46667 11.8C1.93334 11.4889 1.66667 11.0222 1.66667 10.4V5.6C1.66667 4.97778 1.93334 4.51112 2.46667 4.2L7.20001 1.46667ZM6.60001 5C6.20001 4.77778 6.00001 4.88889 6.00001 5.33334V10.6667C6.00001 11.1111 6.20001 11.2222 6.60001 11L10.8667 8.46667C11.4 8.15556 11.4 7.84445 10.8667 7.53334L6.60001 5Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_23_19893" x="-14" y="-12" width="130" height="48" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="4"/>
+<feGaussianBlur stdDeviation="2"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.4 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_23_19893"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_23_19893" result="shape"/>
+</filter>
+</defs>
+</svg>

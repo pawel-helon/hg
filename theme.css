@@ -1,0 +1,158 @@
+@import "tailwindcss" source("./src");
+@source "./index.html";
+
+@font-face {
+  font-family: "Inter";
+  src: url("./assets/fonts/inter-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("./assets/fonts/poppins-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("./assets/fonts/poppins-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("./assets/fonts/poppins-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+/* HG Style Guide */
+@theme static {
+  --font-sans: "Poppins", system-ui, sans-serif;
+  --font-heading: "Inter", system-ui, sans-serif;
+  --color-background: #0c0a09;
+  --color-background-hover: #100e0c;
+  --color-primary: #6d28d9;
+  --color-accent-yellow: #ffc247;
+  --color-accent-orange: #ff8457;
+  --color-accent-pink: #ff3881;
+  --color-accent-green: #027755;
+  --color-accent-red: #ba1439;
+  --color-border: #27272a;
+  --color-input: var(--color-border);
+  --color-select: var(--color-border);
+  --color-card: var(--color-background);
+  --color-popover: var(--color-background);
+  --color-select-hover: var(--color-background-hover);
+
+  /* Home screen and Rust/UI semantic aliases */
+  --color-foreground: #fff;
+  --color-heading: #d4d4d4;
+  --color-subtle: #9ca3af;
+  --color-primary-foreground: var(--color-foreground);
+  --color-card-foreground: var(--color-foreground);
+  --color-popover-foreground: var(--color-foreground);
+  --color-muted: var(--color-border);
+  --color-muted-foreground: var(--color-heading);
+  --color-secondary: var(--color-muted);
+  --color-secondary-foreground: var(--color-foreground);
+  --color-accent: var(--color-muted);
+  --color-accent-foreground: var(--color-foreground);
+  --color-ring: var(--color-primary);
+  --color-destructive: var(--color-accent-red);
+  --color-warning: var(--color-accent-yellow);
+  --color-success: var(--color-accent-green);
+  --radius-md: 0.75rem;
+}
+
+@layer base {
+  *, ::before, ::after {
+    border-color: var(--color-border);
+  }
+  body {
+    @apply text-p-base-thin;
+  }
+}
+
+@utility text-h1 {
+  font-family: var(--font-heading);
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: calc(45 / 36);
+  letter-spacing: 0em;
+}
+
+@utility text-h2 {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: calc(30 / 24);
+  letter-spacing: 0em;
+}
+
+@utility text-h3 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: calc(25 / 20);
+  letter-spacing: 0em;
+}
+
+@utility text-h4 {
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: calc(22.5 / 18);
+  letter-spacing: 0em;
+}
+
+@utility text-h5 {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: calc(20 / 16);
+  letter-spacing: 0em;
+}
+
+@utility text-p-base-thick {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: calc(19.25 / 14);
+  letter-spacing: 0em;
+}
+
+@utility text-p-base-thin {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: calc(19.25 / 14);
+  letter-spacing: 0em;
+}
+
+@utility text-p-small-thick {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: calc(16 / 12);
+  letter-spacing: 0em;
+}
+
+@utility text-p-small-thin {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: calc(16 / 12);
+  letter-spacing: 0.01em;
+}
+
+@utility text-caption {
+  font-family: var(--font-sans);
+  font-size: 0.5625rem;
+  font-weight: 600;
+  line-height: calc(14 / 9);
+  letter-spacing: 0em;
+}
