@@ -1,6 +1,25 @@
 @import "tailwindcss" source("./src");
 @source "./index.html";
 
+@utility bottom-sheet {
+  @apply mx-auto w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-[8px] border bg-background px-3 pt-6 text-foreground;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 4px rgb(0 0 0 / 25%);
+
+  &[data-settings="true"] {
+    border-width: 1px 0 0;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+}
+
+@utility sheet-dismiss {
+  @apply grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg border text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring;
+}
+
+@utility sheet-heading {
+  @apply text-h3 text-heading;
+}
+
 @font-face {
   font-family: "Inter";
   src: url("./assets/fonts/inter-latin-600-normal.woff2") format("woff2");

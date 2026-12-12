@@ -6,7 +6,7 @@ use hg::ui::{
     carousel::*,
     pagination::PaginationNav,
     popover::{Popover, PopoverAlign, PopoverContent, PopoverDescription, PopoverTrigger},
-    sheet::{SheetBody, SheetTitle},
+    sheet::{SHEET_ACTION, SHEET_CANCEL, SheetBody, SheetDescription, SheetHeader, SheetTitle},
 };
 use leptos::prelude::*;
 
@@ -148,8 +148,9 @@ pub fn Home() -> impl IntoView {
     let dialog = overlay.node;
     view! {
     <main class="mx-auto max-w-3xl px-3 pb-16">
-    <header class="flex h-[60px] items-center">
-    <Popover align=PopoverAlign::Start>
+    <header class="flex items-start justify-between py-3">
+    <a href="?" aria-label="HG Home"><img class="size-10" src="assets/logo.svg" alt=""/></a>
+    <Popover align=PopoverAlign::End>
         <PopoverTrigger class="w-9 cursor-pointer rounded-[10px] p-0 hover:bg-muted" attr:aria-label="Menu">
             <svg class="size-4" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 3h10M3 8h10M3 13h10"/></svg>
         </PopoverTrigger>
@@ -158,7 +159,7 @@ pub fn Home() -> impl IntoView {
         </PopoverContent>
     </Popover>
     </header>
-    <section class="mt-3">
+    <section class="mt-2">
     <div class="mb-3 flex items-center gap-2">
     <h1 class="mr-auto pl-[3px] text-h3 text-heading">"Open Challenges"</h1>
     <Sort descending=sort label="Sort challenges by rating"/>
@@ -183,7 +184,16 @@ pub fn Home() -> impl IntoView {
     let mut list=games.get();
     if let Some(desc)=game_sort.get(){list.sort_by_key(|g|g.players[0].rating.max(g.players[1].rating));if desc{list.reverse();}}
     list.into_iter().map(|game|view!{
-    <CarouselItem class="max-w-[220px] basis-[220px] pl-0"><button class="block w-full cursor-pointer text-left" on:click=move |_|overlay.open(Panel::Game(game))><Board game/></button></CarouselItem>
+    <CarouselItem class="max-w-[220px] basis-[220px] pl-0">
+        <Popover>
+            <PopoverTrigger class="block h-auto w-full cursor-pointer border-0 p-0 text-left hover:bg-transparent">
+                <Board game/>
+            </PopoverTrigger>
+            <PopoverContent>
+                <PopoverDescription>"This action has been disabled."</PopoverDescription>
+            </PopoverContent>
+        </Popover>
+    </CarouselItem>
     }).collect_view()
     }}
     </CarouselContent>
@@ -192,31 +202,31 @@ pub fn Home() -> impl IntoView {
     </section>
     <CreateGame publish existing=Signal::derive(move || items.with(|list| list.iter().any(|c| c.player == LOCAL_PLAYER)))/>
     </main>
-    <dialog node_ref=dialog aria-labelledby="sheet-title" class="fixed inset-x-0 top-auto bottom-0 m-0 mx-auto max-h-[90dvh] w-full max-w-lg rounded-t-2xl border bg-background p-4 pb-8 text-foreground backdrop:bg-black/70 backdrop:backdrop-blur-sm">
-    <div class="mb-5 flex items-center justify-between">
-    <SheetTitle class="text-h3" attr:id="sheet-title">{move||match overlay.panel.get(){Panel::Filter=>"Time control",Panel::Challenge(_)=>"Challenge",Panel::Game(_)=>"Game preview"}}</SheetTitle>
-    <button class=CONTROL aria-label="Close" on:click=move |_|overlay.close()><icons::X size=16/></button>
-    </div>
+    <dialog node_ref=dialog aria-labelledby="sheet-title" class="bottom-sheet fixed inset-x-0 top-auto bottom-0 my-0 max-h-[90dvh] backdrop:bg-black/60 backdrop:backdrop-blur-sm">
+    <SheetHeader>
+    <SheetTitle attr:id="sheet-title">{move||match overlay.panel.get(){Panel::Filter=>"Time control",Panel::Challenge(_)=>"Challenge",Panel::Game(_)=>"Game preview"}}</SheetTitle>
+    <button class="sheet-dismiss" aria-label="Close" on:click=move |_|overlay.close()><icons::X size=16/></button>
+    </SheetHeader>
     <SheetBody>
     {move||match overlay.panel.get(){
     Panel::Filter=>[("All",None),("Blitz · 5+4",Some(true)),("Bullet · 1+2",Some(false))].into_iter().map(|(label,value)|view!{
     <button class=ROW class:bg-muted=move||filter.get()==value on:click=move |_|{filter.set(value);page.set(0);overlay.close();}>{label}</button>}).collect_view().into_any(),
     Panel::Challenge(item) if item.player==LOCAL_PLAYER =>view!{
         <p>{format!("Full · {} · {} · Opponent rating ±{}",item.mode(),item.clock(),item.rating_range.unwrap_or(500))}</p>
-        <Button class="w-full" variant=ButtonVariant::Outline on:click=move |_| {
+        <Button class=SHEET_ACTION variant=ButtonVariant::Outline on:click=move |_| {
             items.update(|list| list.retain(|c| c.player!=LOCAL_PLAYER));
             overlay.close();
         }>"Withdraw challenge"</Button>
     }.into_any(),
     Panel::Challenge(item)=>view!{
-    <p>{format!("Accept the challenge from {}?",item.player.name)}</p>
-    <div class="flex items-center gap-3">
-        <img class="size-10 rounded-full" alt="" src=format!("assets/home/player{}.png",item.player.avatar)/>
-        <p class="text-p-small-thick">{format!("{} · Full · {} · {}",item.player.rating,item.mode(),item.clock())}</p>
+    <SheetDescription>{format!("Accept challenge from {}?",item.player.name)}</SheetDescription>
+    <div class="flex items-center gap-2 p-2">
+        <img class="size-8 rounded-full" alt="" src=format!("assets/home/player{}.png",item.player.avatar)/>
+        <p class="text-p-small-thick">{format!("{} • Full • {} • {}",item.player.rating,item.mode(),item.clock())}</p>
     </div>
-    <div class="grid grid-cols-2 gap-3">
-    <Button variant=ButtonVariant::Outline class="w-full" on:click=move |_|overlay.close()>"Cancel"</Button>
-    <Button class="w-full" on:click=move |_|{
+    <div class="grid gap-2">
+    <Button variant=ButtonVariant::Outline class=SHEET_CANCEL on:click=move |_|overlay.close()>"Cancel"</Button>
+    <Button class=SHEET_ACTION on:click=move |_|{
     items.update(|list|list.retain(|c|*c!=item));
     let game=Game{players:[item.player,Player{name:"You",rating:1500,avatar:0}],board:item.player.avatar%3,blitz:item.blitz,rated:item.rated};
     games.update(|list|list.insert(0,game));game_sort.set(None);overlay.open(Panel::Game(game));

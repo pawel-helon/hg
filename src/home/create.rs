@@ -2,7 +2,7 @@ use crate::sample::{Challenge, Player};
 use hg::ui::{
     button::{Button, ButtonVariant},
     popover::{Popover, PopoverContent, PopoverDescription, PopoverTrigger},
-    sheet::SheetBody,
+    sheet::{SHEET_ACTION, SHEET_CANCEL, SheetBody, SheetHeader, SheetTitle},
 };
 use leptos::prelude::*;
 use std::time::Duration;
@@ -13,7 +13,6 @@ pub(super) const LOCAL_PLAYER: Player = Player {
     avatar: 5,
 };
 const FIELD: &str = "h-9 w-full appearance-none rounded-[6px] border bg-background px-[9px] text-p-base-thick text-foreground";
-const ACTION: &str = "h-10 w-full rounded-[6px]";
 
 #[derive(Clone, Copy)]
 struct Settings {
@@ -57,9 +56,9 @@ fn GameSettings(saved: RwSignal<Settings>, editing: RwSignal<bool>) -> impl Into
                 <icons::ChevronDown size=16 attr:class="pointer-events-none absolute right-2 bottom-2.5 text-foreground"/>
             </label>
         </div>
-        <div class="mt-2 grid gap-2">
-            <Button class="w-full rounded-[6px]" variant=ButtonVariant::Ghost on:click=move |_|editing.set(false)>"Cancel"</Button>
-            <Button class=ACTION on:click=save>"Save"</Button>
+        <div class="grid gap-2">
+            <Button class=SHEET_CANCEL variant=ButtonVariant::Outline on:click=move |_|editing.set(false)>"Cancel"</Button>
+            <Button class=SHEET_ACTION on:click=save>"Save"</Button>
         </div>
     }
 }
@@ -129,23 +128,23 @@ pub(super) fn CreateGame(publish: Callback<Challenge>, existing: Signal<bool>) -
             class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent text-foreground backdrop:bg-black/60 backdrop:backdrop-blur-sm open:flex open:items-end"
             on:cancel=move |ev: web_sys::Event| {ev.prevent_default(); dismiss();}>
             <button type="button" class="absolute inset-0" tabindex="-1" aria-label="Dismiss" on:click=move |_|dismiss()></button>
-            <section class="relative mx-auto max-h-full w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-[6px] bg-background px-3 pt-6 pb-[max(24px,env(safe-area-inset-bottom))] shadow-[0_-4px_8px_#0004]"
+            <section class="bottom-sheet relative max-h-full" data-settings=move || editing.get().to_string()
                 on:pointerdown=move |ev|down.set(Some(ev.client_y()))
                 on:pointerup=move |ev| {
                     if down.get_untracked().is_some_and(|y| ev.client_y()-y>70) { dismiss(); }
                     down.set(None);
                 }>
-                <header class="mb-6 flex touch-none items-center justify-between text-heading">
-                    <h2 id="create-title" class="text-h3">{move || if editing.get() {"Game Settings"} else {"New Game"}}</h2>
-                    <button class="grid size-6 cursor-pointer place-items-center" aria-label="Close" on:click=move |_|dismiss()>
-                        <icons::X size=16 stroke_width=3/>
+                <SheetHeader class="touch-none">
+                    <SheetTitle attr:id="create-title">"New game"</SheetTitle>
+                    <button class="sheet-dismiss" aria-label="Close" on:click=move |_|dismiss()>
+                        <icons::X size=16/>
                     </button>
-                </header>
+                </SheetHeader>
                 <SheetBody>
                     <Show when=move || editing.get() fallback=move || view! {
                         <div class="grid gap-2">
                             <div class="flex gap-2">
-                                <label class="relative flex h-10 flex-1 items-center justify-center gap-2 rounded-[6px] border text-p-base-thick hover:bg-muted focus-within:ring-2 focus-within:ring-ring">
+                                <label class="relative flex h-9 flex-1 items-center justify-center gap-2 rounded-[6px] border text-p-base-thick hover:bg-muted focus-within:ring-2 focus-within:ring-ring">
                                     <img class="size-5" src=move || if blitz.get() {"assets/icons/blitz.svg"} else {"assets/icons/bullet.svg"} alt=""/>
                                     {move || if blitz.get() {"5 + 4"} else {"1 + 2"}}
                                     <select aria-label="Time control" class="absolute inset-0 size-full cursor-pointer opacity-0"
@@ -154,16 +153,16 @@ pub(super) fn CreateGame(publish: Callback<Challenge>, existing: Signal<bool>) -
                                         <option value="blitz" selected=blitz.get_untracked()>"Blitz · 5 + 4"</option>
                                     </select>
                                 </label>
-                                <button aria-label="Game settings" class="grid size-10 cursor-pointer place-items-center rounded-[6px] border hover:bg-muted"
+                                <button aria-label="Game settings" class="grid h-9 w-10 cursor-pointer place-items-center rounded-[6px] border hover:bg-muted"
                                     on:click=move |_|editing.set(true)>
                                     <icons::Ellipsis attr:class="rotate-90"/>
                                 </button>
                             </div>
-                            <Button class=ACTION on:click=create>
+                            <Button class=SHEET_ACTION on:click=create>
                                 {move || if existing.get() {"Update Challenge"} else {"Create Game"}}
                             </Button>
                         </div>
-                        <div class="mt-2 grid gap-2">
+                        <div class="grid gap-2">
                             <Unavailable label="Play Bot"/>
                             <a class="grid h-9 place-items-center rounded-[6px] border text-p-base-thick hover:bg-muted" href="?tab=tournaments" on:click=move |_|dismiss()>"Tournaments"</a>
                             <Unavailable label="Custom Game"/>

@@ -8,7 +8,7 @@ const CONTROL: &str = "grid size-9 cursor-pointer place-items-center rounded-[10
 #[component]
 fn DiscordCard() -> impl IntoView {
     view! {
-        <a href="https://discord.com/invite/djdQZPFa7E" target="_blank" rel="noopener noreferrer"
+        <a href="https://discord.com/invite/6xSHDuxv3" target="_blank" rel="noopener noreferrer"
             aria-label="Join Discord Community (opens in a new tab)"
             class="group relative block h-[217px] overflow-hidden rounded-[6px] bg-[#5321ed] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             <img class="absolute inset-0 size-full object-cover object-right" src="assets/community/discord-scene.svg" alt=""/>

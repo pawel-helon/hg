@@ -10,14 +10,16 @@ use crate::ui::button::{Button, ButtonVariant};
 
 mod components {
     use super::*;
-    clx! {SheetHeader, div, "flex flex-col gap-0.5 p-4"}
-    clx! {SheetTitle, h2, "font-bold text-2xl"}
-    clx! {SheetDescription, p, "text-muted-foreground"}
-    clx! {SheetBody, div, "flex flex-col gap-4"}
-    clx! {SheetFooter, footer, "mt-auto flex flex-col gap-2 p-4"}
+    clx! {SheetHeader, div, "mb-6 flex min-h-8 items-start justify-between gap-2"}
+    clx! {SheetTitle, h2, "sheet-heading"}
+    clx! {SheetDescription, p, "text-p-small-thick"}
+    clx! {SheetBody, div, "flex flex-col gap-6"}
+    clx! {SheetFooter, footer, "grid gap-2"}
 }
 
 pub use components::*;
+pub const SHEET_ACTION: &str = "h-10 w-full rounded-[6px]";
+pub const SHEET_CANCEL: &str = "h-10 w-full rounded-[6px] bg-transparent shadow-none hover:bg-transparent dark:bg-transparent dark:hover:bg-transparent";
 
 /* ========================================================== */
 /*                     ✨ CONTEXT ✨                          */
@@ -100,7 +102,11 @@ pub fn SheetContent(
     let backdrop_id_for_script = backdrop_id.clone();
 
     let merged_class = tw_merge!(
-        "fixed z-100 bg-card shadow-lg p-6 transition-transform duration-300 overflow-y-auto overscroll-y-contain",
+        "fixed z-100 transition-transform duration-300 overflow-y-auto overscroll-y-contain",
+        match direction {
+            SheetDirection::Bottom => "bottom-sheet",
+            _ => "bg-card shadow-lg p-6",
+        },
         direction.initial_position(),
         direction.closed_class(),
         class
@@ -125,14 +131,14 @@ pub fn SheetContent(
             <button
                 type="button"
                 class=format!(
-                    "absolute top-4 right-4 p-1 rounded-sm focus:ring-2 focus:ring-offset-2 focus:outline-none [&_svg:not([class*='size-'])]:size-4 focus:ring-ring{}",
+                    "sheet-dismiss absolute top-6 right-3{}",
                     if show_close_button { "" } else { " hidden" },
                 )
                 data-sheet-close=ctx.target_id.clone()
                 aria-label="Close sheet"
             >
                 <span class="hidden">"Close Sheet"</span>
-                <X />
+                <X size=16 />
             </button>
 
             {children()}
@@ -253,7 +259,7 @@ impl SheetDirection {
             SheetDirection::Right => "top-0 right-0 h-full w-[400px]",
             SheetDirection::Left => "top-0 left-0 h-full w-[400px]",
             SheetDirection::Top => "top-0 left-0 w-full h-[400px]",
-            SheetDirection::Bottom => "bottom-0 left-0 w-full h-[400px]",
+            SheetDirection::Bottom => "inset-x-0 bottom-0 max-h-[90dvh]",
         }
     }
 }
