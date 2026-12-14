@@ -12,6 +12,7 @@ const fn player(name: &'static str, rating: u16, avatar: usize) -> Player {
     }
 }
 pub const TIME_CONTROLS: [&str; 5] = ["Bullet", "Blitz", "Rapid", "Classic", "Correspondence"];
+pub const GAME_TIMES: [&str; 5] = ["1+2", "3+3", "5+4", "10+10", "20+20"];
 // Sample ratings follow TIME_CONTROLS order.
 pub const COMMUNITY: &[(Player, [u16; TIME_CONTROLS.len()])] = &[
     (player("Ringersol", 1020, 0), [2200, 2112, 2010, 1954, 1870]),
@@ -30,11 +31,11 @@ pub const COMMUNITY: &[(Player, [u16; TIME_CONTROLS.len()])] = &[
     (player("Pollen", 1825, 4), [1600, 1810, 1650, 1750, 1836]),
 ];
 pub const PLAYERS: [Player; 10] = [
-    player("Jewdoka", 2200, 0),
-    player("Quodlibet", 2123, 1),
-    player("HappyKiwi", 2135, 2),
+    player("Jewdoka", 920, 0),
+    player("Quodlibet", 1203, 1),
+    player("HappyKiwi", 1480, 2),
     player("Ringersol", 2112, 3),
-    player("Saltlick", 2114, 4),
+    player("Saltlick", 1785, 4),
     player("csigee", 2187, 2),
     player("Moonbee", 1950, 0),
     player("Hexagon", 2012, 4),
@@ -44,11 +45,18 @@ pub const PLAYERS: [Player; 10] = [
 #[derive(Clone, Copy, PartialEq)]
 pub struct Challenge {
     pub player: Player,
+    pub created_order: u64,
     pub clock: &'static str,
+    pub full_variant: bool,
     pub rated: bool,
+    pub friend: bool,
     pub rating_range: Option<u16>,
 }
 impl Challenge {
+    pub fn variant(self) -> &'static str {
+        if self.full_variant { "Full" } else { "Basic" }
+    }
+
     pub fn mode(self) -> &'static str {
         if self.rated { "Rated" } else { "Casual" }
     }
@@ -59,12 +67,15 @@ pub fn challenges() -> Vec<Challenge> {
         .enumerate()
         .map(|(i, player)| Challenge {
             player,
-            clock: if matches!(i, 0 | 2 | 5 | 7 | 9) {
-                "5+4"
+            created_order: i as u64,
+            clock: if i == PLAYERS.len() - 1 {
+                "Custom"
             } else {
-                "1+2"
+                GAME_TIMES[i % GAME_TIMES.len()]
             },
+            full_variant: i % 3 != 0,
             rated: i < 6 || i == 8,
+            friend: i % 2 == 0,
             rating_range: None,
         })
         .collect()

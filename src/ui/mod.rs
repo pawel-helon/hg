@@ -4,6 +4,7 @@ pub mod carousel;
 pub mod chips;
 pub mod dropdown_menu;
 pub mod input;
+pub mod hover_card;
 pub mod pagination;
 pub mod popover;
 pub mod separator;

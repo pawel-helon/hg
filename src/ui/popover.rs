@@ -30,6 +30,7 @@ pub enum PopoverAlign {
 struct PopoverContext {
     anchor_name: String,
     target_id: String,
+    open_on_hover: bool,
 }
 
 #[component]
@@ -37,6 +38,7 @@ pub fn Popover(
     children: Children,
     #[prop(optional, into)] anchor_name: Option<String>,
     #[prop(default = PopoverAlign::default())] align: PopoverAlign,
+    #[prop(default = false)] open_on_hover: bool,
 ) -> impl IntoView {
     let popover_id = use_random_id();
     let popover_anchor_name = anchor_name.unwrap_or_else(|| format!("--anchor_{}", popover_id));
@@ -100,6 +102,7 @@ pub fn Popover(
     let ctx = PopoverContext {
         anchor_name: popover_anchor_name.clone(),
         target_id: popover_target_id.clone(),
+        open_on_hover,
     };
 
     view! {
@@ -150,8 +153,10 @@ pub fn Popover(
 #[component]
 pub fn PopoverTrigger(children: Children, #[prop(optional, into)] class: String) -> impl IntoView {
     let ctx = expect_context::<PopoverContext>();
+    let target_id = ctx.target_id.clone();
+    let popover_target = (!ctx.open_on_hover).then(|| ctx.target_id.clone());
     let button_class = tw_merge!(
-        "px-4 py-2 h-9 inline-flex justify-center items-center text-sm font-medium whitespace-nowrap rounded-md transition-colors w-fit focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&_svg:not(:last-child)]:mr-2 [&_svg:not(:first-child)]:ml-2  border bg-background border-input hover:bg-accent hover:text-accent-foreground",
+        "px-4 py-2 h-9 inline-flex justify-center items-center text-sm font-medium whitespace-nowrap rounded-md transition-colors w-fit cursor-pointer hover:cursor-pointer focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&_svg:not(:last-child)]:mr-2 [&_svg:not(:first-child)]:ml-2 border bg-background border-input hover:bg-accent hover:text-accent-foreground",
         class
     );
 
@@ -159,7 +164,8 @@ pub fn PopoverTrigger(children: Children, #[prop(optional, into)] class: String)
         <button
             class=button_class
             style=format!("anchor-name: {}", ctx.anchor_name)
-            popovertarget=ctx.target_id
+            popovertarget=popover_target
+            data-popover-trigger=ctx.open_on_hover.then_some(target_id)
             tabindex="0"
             type="button"
         >
@@ -176,7 +182,7 @@ pub fn PopoverContent(
 ) -> impl IntoView {
     let ctx = expect_context::<PopoverContext>();
     let class = tw_merge!(
-        "fixed z-50 my-2 w-[212px] max-w-[calc(100vw-1rem)] overflow-auto rounded-[6px] border border-border bg-popover p-2 text-popover-foreground shadow-[0_4px_4px_rgb(0_0_0/0.25)]",
+        "fixed z-50 my-2 w-[212px] max-w-[calc(100vw-1rem)] overflow-auto rounded-[6px] border border-border bg-popover p-2 text-popover-foreground shadow-[0_4px_2px_rgb(0_0_0/0.25)]",
         class
     );
 
@@ -184,9 +190,8 @@ pub fn PopoverContent(
 
     view! {
         <div class=class id=target_id.clone() popover="auto">
-            <div class="flex items-start gap-2 text-left text-p-small-thick">
-                <img class="size-4 shrink-0" src="assets/icons/exclamation-mark.svg" alt=""/>
-                <div class="min-w-0 flex-1 wrap-anywhere">{children()}</div>
+            <div class="text-left text-p-small-thick">
+                <div class="wrap-anywhere">{children()}</div>
                 {show_close_button.then(|| view! {
                     <button
                         type="button"
@@ -209,6 +214,42 @@ pub fn PopoverContent(
                     if (!p || p.dataset.init) return;
                     p.dataset.init = '1';
                     p.addEventListener('click', e => e.target.closest('[data-name="CommandItem"]') && p.hidePopover());
+                    const trigger = document.querySelector('[data-popover-trigger="{target_id}"]');
+                    if (!trigger) return;
+
+                    const desktopHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+                    let closeTimer;
+                    let lastPointerType = '';
+                    const open = () => {{
+                        clearTimeout(closeTimer);
+                        if (!p.matches(':popover-open')) p.showPopover();
+                    }};
+                    const closeSoon = () => {{
+                        clearTimeout(closeTimer);
+                        closeTimer = setTimeout(() => {{
+                            if (!trigger.matches(':hover') && !p.matches(':hover')) p.hidePopover();
+                        }}, 120);
+                    }};
+
+                    trigger.addEventListener('pointerenter', event => {{
+                        lastPointerType = event.pointerType;
+                        if (desktopHover.matches && event.pointerType !== 'touch') open();
+                    }});
+                    trigger.addEventListener('pointerleave', event => {{
+                        if (desktopHover.matches && event.pointerType !== 'touch') closeSoon();
+                    }});
+                    p.addEventListener('pointerenter', event => {{
+                        if (desktopHover.matches && event.pointerType !== 'touch') clearTimeout(closeTimer);
+                    }});
+                    p.addEventListener('pointerleave', event => {{
+                        if (desktopHover.matches && event.pointerType !== 'touch') closeSoon();
+                    }});
+                    trigger.addEventListener('pointerdown', event => {{
+                        lastPointerType = event.pointerType;
+                    }});
+                    trigger.addEventListener('click', event => {{
+                        if (!desktopHover.matches || event.detail === 0 || lastPointerType === 'touch') p.togglePopover();
+                    }});
                 }})();
                 "#,
             )}

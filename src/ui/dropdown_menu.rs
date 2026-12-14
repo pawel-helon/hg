@@ -398,6 +398,7 @@ pub fn DropdownMenuContent(
 
                             const align = dropdown.getAttribute('data-align') || 'start';
                             const position = dropdown.getAttribute('data-position') || 'auto';
+                            dropdown.style.right = 'auto';
 
                             // Determine if we should position above
                             let shouldPositionAbove = false;
@@ -430,7 +431,8 @@ pub fn DropdownMenuContent(
                                         dropdown.style.top = `${{triggerRect.bottom + 6}}px`;
                                         dropdown.style.transformOrigin = 'right top';
                                     }}
-                                    dropdown.style.left = `${{triggerRect.right - dropdownRect.width}}px`;
+                                    dropdown.style.left = 'auto';
+                                    dropdown.style.right = `${{viewportWidth - triggerRect.right}}px`;
                                     break;
 
                                 case 'start-outer':
@@ -491,27 +493,33 @@ pub fn DropdownMenuContent(
                             // Lock all scrollable elements
                             window.ScrollLock.lock();
 
-                            // Close on click outside
-                            setTimeout(() => {{
-                                document.addEventListener('click', handleClickOutside);
-                            }}, 0);
                         }};
 
                         const closeDropdown = () => {{
                             isOpen = false;
                             dropdown.setAttribute('data-state', 'closed');
                             dropdown.style.pointerEvents = 'none';
-                            document.removeEventListener('click', handleClickOutside);
-
                             // Unlock scroll after animation (200ms delay)
                             window.ScrollLock.unlock(200);
                         }};
 
                         const handleClickOutside = (e) => {{
-                            if (!dropdown.contains(e.target) && !trigger.contains(e.target)) {{
+                            if (!isOpen) return;
+
+                            const path = e.composedPath ? e.composedPath() : [];
+                            const clickedInside = path.length
+                                ? path.includes(dropdown) || path.includes(trigger)
+                                : dropdown.contains(e.target) || trigger.contains(e.target);
+
+                            if (!clickedInside) {{
                                 closeDropdown();
                             }}
                         }};
+
+                        // Keep one capture-phase listener installed for this menu. Installing it
+                        // when opening can race with the opening event and miss the next outside
+                        // interaction; pointerdown also covers touch taps.
+                        window.addEventListener('pointerdown', handleClickOutside, true);
 
                         // Toggle dropdown when trigger is clicked
                         trigger.addEventListener('click', (e) => {{

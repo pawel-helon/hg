@@ -1,4 +1,4 @@
-use super::ClockIcon;
+use super::clock_icon::ClockIcon;
 use crate::sample::{Challenge, Player};
 use hg::ui::{
     button::{Button, ButtonVariant},
@@ -84,7 +84,7 @@ pub(super) fn Unavailable(label: &'static str, #[prop(optional)] primary: bool) 
         "w-full cursor-pointer rounded-[6px]"
     };
     view! {
-        <Popover>
+        <Popover open_on_hover=true>
             <PopoverTrigger class=class>{label}</PopoverTrigger>
             <PopoverContent><PopoverDescription>"This action has been disabled."</PopoverDescription></PopoverContent>
         </Popover>
@@ -112,8 +112,11 @@ pub(super) fn CreateGame(publish: Callback<Challenge>, existing: Signal<bool>) -
         };
         publish.run(Challenge {
             player: LOCAL_PLAYER,
+            created_order: 0,
             clock: CLOCKS[clock.get_untracked()],
+            full_variant: true,
             rated: true,
+            friend: false,
             rating_range: Some(500),
         });
         dismiss();
