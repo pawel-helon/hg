@@ -174,7 +174,7 @@ pub fn CarouselContent(children: Children, #[prop(optional, into)] class: String
     let (scroll_class, inner_class) = match ctx.orientation {
         CarouselOrientation::Horizontal => (
             "overflow-x-auto snap-x snap-mandatory scroll-smooth",
-            tw_merge!("flex -ml-4", class),
+            tw_merge!("flex -ml-4 after:block after:-ml-3 after:w-3 after:shrink-0 after:content-[''] md:after:w-0", class),
         ),
         CarouselOrientation::Vertical => (
             "overflow-y-auto snap-y snap-mandatory scroll-smooth",

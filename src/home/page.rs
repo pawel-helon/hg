@@ -870,7 +870,7 @@ pub fn Home() -> impl IntoView {
             <OngoingGameSortMenu sort=ongoing_game_sort/>
         </div>
         <Carousel class="-mr-3 md:mr-0">
-            <CarouselContent class="ml-0 gap-3 pr-3 md:pr-0">
+            <CarouselContent class="ml-0 gap-3">
                 {move || ongoing_games.get().into_iter().map(|game| view! {
                     <CarouselItem class="max-w-[300px] basis-[300px] pl-0">
                         <OngoingGameCard game/>
@@ -899,7 +899,7 @@ pub fn Home() -> impl IntoView {
     <section id="games" class="mt-6">
     <div class="mb-3 flex items-center gap-2"><h2 class="mr-auto text-h3 text-heading">"Live Games"</h2><LiveGameSortMenu sort=live_game_sort/><LiveGameFilterMenu filters=live_game_filters page/></div>
     <Carousel class="-mr-3 md:mr-0">
-    <CarouselContent class="ml-0 gap-3 pr-3 md:pr-0">
+    <CarouselContent class="ml-0 gap-3">
     {move||{
     let list=live_games.get();
     list.into_iter().map(|game|view!{
