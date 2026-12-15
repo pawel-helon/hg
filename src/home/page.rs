@@ -673,9 +673,19 @@ fn OngoingGameCard(game: OngoingGame) -> impl IntoView {
                     <span class="min-w-0 text-[10px] leading-tight"><span class="block truncate font-semibold">{opponent.name}</span>{opponent.rating}</span>
                 </div>
                 <div class="flex shrink-0 items-center gap-1 text-[10px] font-medium">
-                    <Chip size=ChipSize::Small>{if game.my_turn { "My turn" } else { "Their turn" }}</Chip>
-                    <Chip size=ChipSize::Small>{time_left}</Chip>
-                    <Chip size=ChipSize::Small>{if game.against_human { "human" } else { "bot" }}</Chip>
+                    <Chip size=ChipSize::Small class=if game.my_turn { "bg-[#00c853] text-black" } else { "bg-[#a51f35] text-white" }>
+                        {if game.my_turn { "My turn" } else { "Their turn" }}
+                    </Chip>
+                    <Chip size=ChipSize::Small class="gap-1 px-2">
+                        <svg class="size-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true">
+                            <circle cx="6" cy="6.5" r="4.25"/><path d="M6 4v2.5l1.6 1"/><path d="M4.5 1.5h3"/>
+                        </svg>
+                        {time_left}
+                    </Chip>
+                    <Chip size=ChipSize::Small class="gap-1 px-2">
+                        <img class="size-3" src=if game.against_human { "assets/icons/user.svg" } else { "assets/icons/cpu.svg" } alt=""/>
+                        {if game.against_human { "human" } else { "bot" }}
+                    </Chip>
                 </div>
             </div>
             <div class="absolute inset-x-2 bottom-2 flex items-center gap-1 text-[10px] font-medium">
