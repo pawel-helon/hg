@@ -22,6 +22,27 @@
   }
 }
 
+.scrollbar-themed {
+  scrollbar-color: var(--color-border) transparent;
+  scrollbar-width: thin;
+}
+
+.scrollbar-themed::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.scrollbar-themed::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-themed::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background: var(--color-border);
+  background-clip: padding-box;
+}
+
 @utility bottom-sheet {
   @apply mx-auto w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-[8px] border bg-background px-3 pt-6 text-foreground;
   padding-bottom: max(24px, env(safe-area-inset-bottom));
@@ -34,7 +55,7 @@
 }
 
 @utility sheet-dismiss {
-  @apply grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg border text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring;
+  @apply grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg border text-foreground hover:bg-muted;
 }
 
 @utility sheet-heading {

@@ -81,29 +81,120 @@ pub fn challenges() -> Vec<Challenge> {
         .collect()
 }
 #[derive(Clone, Copy, PartialEq)]
+pub enum GameType {
+    HumanVsHuman,
+    HumanVsBot,
+    BotVsBot,
+}
+
+#[derive(Clone, Copy, PartialEq)]
 pub struct Game {
     pub players: [Player; 2],
     pub board: usize,
-    pub blitz: bool,
+    pub clock: &'static str,
+    pub full_variant: bool,
     pub rated: bool,
+    pub friend: bool,
+    pub game_type: GameType,
 }
-pub const GAMES: [Game; 3] = [
+pub const GAMES: [Game; 6] = [
     Game {
-        players: [PLAYERS[0], PLAYERS[5]],
+        players: [player("Marble", 920, 0), player("Tidepool", 980, 4)],
         board: 0,
-        blitz: true,
+        clock: "1+2",
+        full_variant: true,
         rated: true,
+        friend: false,
+        game_type: GameType::HumanVsHuman,
     },
     Game {
-        players: [PLAYERS[2], PLAYERS[3]],
+        players: [PLAYERS[1], PLAYERS[2]],
         board: 1,
-        blitz: false,
-        rated: true,
+        clock: "3+3",
+        full_variant: false,
+        rated: false,
+        friend: true,
+        game_type: GameType::HumanVsBot,
     },
     Game {
-        players: [PLAYERS[9], PLAYERS[1]],
+        players: [PLAYERS[6], PLAYERS[8]],
         board: 2,
-        blitz: true,
+        clock: "5+4",
+        full_variant: true,
         rated: true,
+        friend: true,
+        game_type: GameType::BotVsBot,
+    },
+    Game {
+        players: [PLAYERS[3], PLAYERS[9]],
+        board: 0,
+        clock: "10+10",
+        full_variant: false,
+        rated: false,
+        friend: false,
+        game_type: GameType::HumanVsHuman,
+    },
+    Game {
+        players: [PLAYERS[4], PLAYERS[7]],
+        board: 1,
+        clock: "20+20",
+        full_variant: true,
+        rated: true,
+        friend: false,
+        game_type: GameType::HumanVsBot,
+    },
+    Game {
+        players: [PLAYERS[5], PLAYERS[0]],
+        board: 2,
+        clock: "Custom",
+        full_variant: false,
+        rated: false,
+        friend: true,
+        game_type: GameType::BotVsBot,
+    },
+];
+
+#[derive(Clone, Copy, PartialEq)]
+pub struct OngoingGame {
+    pub opponent: Player,
+    pub board: usize,
+    pub my_turn: bool,
+    pub time_left_seconds: u32,
+    pub against_human: bool,
+    pub full_variant: bool,
+    pub rated: bool,
+    pub time_control: &'static str,
+}
+
+pub const ONGOING_GAMES: [OngoingGame; 3] = [
+    OngoingGame {
+        opponent: player("Jewdoka", 2200, 0),
+        board: 0,
+        my_turn: true,
+        time_left_seconds: 36_000,
+        against_human: true,
+        full_variant: true,
+        rated: true,
+        time_control: "Correspondence",
+    },
+    OngoingGame {
+        opponent: player("Quodlibet", 2123, 1),
+        board: 1,
+        my_turn: false,
+        time_left_seconds: 7_200,
+        against_human: true,
+        full_variant: true,
+        rated: true,
+        time_control: "Rapid",
+    },
+    OngoingGame {
+        opponent: player("HappyKiwi", 2135, 2),
+        board: 2,
+        my_turn: true,
+        time_left_seconds: 3_600,
+        against_human: false,
+        full_variant: false,
+        rated: false,
+        time_control: "Blitz",
     },
 ];

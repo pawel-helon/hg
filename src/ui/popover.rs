@@ -156,7 +156,7 @@ pub fn PopoverTrigger(children: Children, #[prop(optional, into)] class: String)
     let target_id = ctx.target_id.clone();
     let popover_target = (!ctx.open_on_hover).then(|| ctx.target_id.clone());
     let button_class = tw_merge!(
-        "px-4 py-2 h-9 inline-flex justify-center items-center text-sm font-medium whitespace-nowrap rounded-md transition-colors w-fit cursor-pointer hover:cursor-pointer focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&_svg:not(:last-child)]:mr-2 [&_svg:not(:first-child)]:ml-2 border bg-background border-input hover:bg-accent hover:text-accent-foreground",
+        "px-4 py-2 h-9 inline-flex justify-center items-center text-sm font-medium whitespace-nowrap rounded-md transition-colors w-fit cursor-pointer hover:cursor-pointer focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50 [&_svg:not(:last-child)]:mr-2 [&_svg:not(:first-child)]:ml-2 border bg-background border-input hover:bg-accent hover:text-accent-foreground",
         class
     );
 
@@ -198,7 +198,7 @@ pub fn PopoverContent(
                         aria-label="Close popover"
                         popovertarget=ctx.target_id
                         popovertargetaction="hide"
-                        class="relative grid size-4 shrink-0 cursor-pointer place-items-center rounded-sm before:absolute before:-inset-1 focus-visible:ring-2 focus-visible:ring-ring"
+                        class="relative grid size-4 shrink-0 cursor-pointer place-items-center rounded-sm before:absolute before:-inset-1"
                     >
                         <icons::X size=16 stroke_width=2 attr:aria-hidden="true"/>
                     </button>

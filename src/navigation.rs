@@ -65,6 +65,56 @@ pub fn BottomNav(active: Memo<Tab>) -> impl IntoView {
 }
 
 #[component]
+pub fn SiteFooter() -> impl IntoView {
+    let link_class = "text-sm text-muted-foreground transition-colors hover:text-foreground";
+    view! {
+        <footer class="bg-background px-4 pb-6 text-foreground">
+            <div class="mx-auto max-w-3xl border-t border-border pt-8">
+                <div class="max-w-xl">
+                    <h2 class="text-h3">"Free Hive for everyone, forever"</h2>
+                    <p class="mt-2 text-sm leading-6 text-muted-foreground">
+                        "No ads, no subscriptions. HiveGame is an open source community project, built by volunteers and supported by players."
+                    </p>
+                    <a class="mt-3 inline-flex h-9 items-center rounded-lg bg-muted px-3 text-sm font-semibold text-foreground transition-colors hover:bg-background-hover"
+                        href="https://hivegame.com/donate" target="_blank" rel="noopener noreferrer">
+                        "Support HiveGame"
+                    </a>
+                </div>
+                <div class="mt-8 grid grid-cols-1 gap-x-6 gap-y-7 sm:grid-cols-4">
+                    <div class="grid content-start gap-2">
+                        <h3 class="text-sm font-semibold">"Community"</h3>
+                        <a class=link_class href="https://discord.gg/jNTjr5vj9Z" target="_blank" rel="noopener noreferrer">"HiveGame Discord"</a>
+                        <a class=link_class href="https://discord.com/invite/djdQZPFa7E" target="_blank" rel="noopener noreferrer">"World Hive Community"</a>
+                        <a class=link_class href="https://hivegame.com/resources">"Resources"</a>
+                        <a class=link_class href="https://hivegame.com/faq">"FAQ"</a>
+                    </div>
+                    <div class="grid content-start gap-2">
+                        <h3 class="text-sm font-semibold">"Open source"</h3>
+                        <a class=link_class href="https://github.com/hiveboardgame/hive" target="_blank" rel="noopener noreferrer">"Source code"</a>
+                        <a class=link_class href="https://github.com/hiveboardgame/hive/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">"Contribute"</a>
+                        <a class=link_class href="https://github.com/hiveboardgame/hive/issues" target="_blank" rel="noopener noreferrer">"Report a bug"</a>
+                        <a class=link_class href="https://github.com/hiveboardgame/hive/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">"AGPL-3.0 license"</a>
+                    </div>
+                    <div class="grid content-start gap-2">
+                        <h3 class="text-sm font-semibold">"Support"</h3>
+                        <a class=link_class href="https://hivegame.com/donate" target="_blank" rel="noopener noreferrer">"Donate"</a>
+                        <a class=link_class href="https://www.gen42.com/" target="_blank" rel="noopener noreferrer">"Buy the game"</a>
+                    </div>
+                    <div class="grid content-start gap-2">
+                        <h3 class="text-sm font-semibold">"Legal"</h3>
+                        <a class=link_class href="https://hivegame.com/privacy" target="_blank" rel="noopener noreferrer">"Privacy"</a>
+                        <a class=link_class href="https://hivegame.com/terms" target="_blank" rel="noopener noreferrer">"Terms"</a>
+                    </div>
+                </div>
+                <p class="mt-8 border-t border-border pt-4 text-xs leading-5 text-muted-foreground">
+                    "Hive® is a registered trademark of Gen42 Games. Official Hive artwork belongs to Gen42 Games and is not covered by the open source license."
+                </p>
+            </div>
+        </footer>
+    }
+}
+
+#[component]
 pub fn SectionPage(active: Memo<Tab>) -> impl IntoView {
     view! {
         <main hidden=move || matches!(active.get(), Tab::Home | Tab::Community) class="mx-auto max-w-3xl p-4">

@@ -7,7 +7,7 @@ use hg::ui::sonner::{SonnerPosition, SonnerToaster};
 use home::Home;
 use leptos::prelude::*;
 use leptos_router::components::Router;
-use navigation::{BottomNav, SectionPage, Tab};
+use navigation::{BottomNav, SectionPage, SiteFooter, Tab};
 
 fn main() {
     leptos::mount::mount_to_body(|| view! { <Router><App /></Router> });
@@ -22,6 +22,7 @@ fn App() -> impl IntoView {
             <div hidden=move || active.get() != Tab::Home><Home /></div>
             <div hidden=move || active.get() != Tab::Community><community::Community /></div>
             <SectionPage active />
+            <SiteFooter />
             <BottomNav active />
             <SonnerToaster position=SonnerPosition::TopCenter />
         </div>

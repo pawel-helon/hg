@@ -282,7 +282,7 @@ pub fn DropdownMenuTrigger(
     }
 
     let button_class = tw_merge!(
-        "px-4 py-2 h-9 inline-flex justify-center items-center text-sm font-medium whitespace-nowrap rounded-md transition-colors w-fit focus:outline-none focus:ring-1 focus:ring-ring focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&_svg:not([class*='size-'])]:size-4  border bg-background border-input hover:bg-accent hover:text-accent-foreground",
+        "px-4 py-2 h-9 inline-flex justify-center items-center text-sm font-medium whitespace-nowrap rounded-md transition-colors w-fit focus:outline-none focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50 [&_svg:not([class*='size-'])]:size-4 border bg-background border-input hover:bg-accent hover:text-accent-foreground",
         class
     );
 
@@ -390,7 +390,6 @@ pub fn DropdownMenuContent(
                         const updatePosition = () => {{
                             const triggerEl = getComputedStyle(trigger).display === 'contents' ? trigger.firstElementChild : trigger;
                             const triggerRect = triggerEl.getBoundingClientRect();
-                            const dropdownRect = dropdown.getBoundingClientRect();
                             const viewportHeight = window.innerHeight;
                             const viewportWidth = window.innerWidth;
                             const spaceBelow = viewportHeight - triggerRect.bottom;
@@ -399,6 +398,10 @@ pub fn DropdownMenuContent(
                             const align = dropdown.getAttribute('data-align') || 'start';
                             const position = dropdown.getAttribute('data-position') || 'auto';
                             dropdown.style.right = 'auto';
+                            // Clear the last placement's inline limit before measuring content.
+                            dropdown.style.maxHeight = '';
+                            dropdown.style.overflowY = '';
+                            let dropdownRect = dropdown.getBoundingClientRect();
 
                             // Determine if we should position above
                             let shouldPositionAbove = false;
@@ -407,14 +410,21 @@ pub fn DropdownMenuContent(
                             }} else if (position === 'bottom') {{
                                 shouldPositionAbove = false;
                             }} else {{
-                                // Auto: position above if there's space above AND not enough space below
-                                shouldPositionAbove = spaceAbove >= dropdownRect.height && spaceBelow < dropdownRect.height;
+                                const fitsBelow = spaceBelow >= dropdownRect.height + 12;
+                                const fitsAbove = spaceAbove >= dropdownRect.height + 14;
+                                // Prefer below when it fits; otherwise use the side with room.
+                                shouldPositionAbove = !fitsBelow && (fitsAbove || spaceAbove > spaceBelow);
                             }}
+
+                            const availableSpace = Math.max(0, shouldPositionAbove ? spaceAbove - 14 : spaceBelow - 12);
+                            dropdown.style.maxHeight = `${{availableSpace}}px`;
+                            dropdown.style.overflowY = 'auto';
+                            dropdownRect = dropdown.getBoundingClientRect();
 
                             switch (align) {{
                                 case 'start':
                                     if (shouldPositionAbove) {{
-                                        dropdown.style.top = `${{triggerRect.top - dropdownRect.height - 6}}px`;
+                                        dropdown.style.top = `${{triggerRect.top - dropdownRect.height - 8}}px`;
                                         dropdown.style.transformOrigin = 'left bottom';
                                     }} else {{
                                         dropdown.style.top = `${{triggerRect.bottom + 6}}px`;
@@ -425,7 +435,7 @@ pub fn DropdownMenuContent(
 
                                 case 'end':
                                     if (shouldPositionAbove) {{
-                                        dropdown.style.top = `${{triggerRect.top - dropdownRect.height - 6}}px`;
+                                        dropdown.style.top = `${{triggerRect.top - dropdownRect.height - 8}}px`;
                                         dropdown.style.transformOrigin = 'right bottom';
                                     }} else {{
                                         dropdown.style.top = `${{triggerRect.bottom + 6}}px`;
@@ -437,7 +447,7 @@ pub fn DropdownMenuContent(
 
                                 case 'start-outer':
                                     if (shouldPositionAbove) {{
-                                        dropdown.style.top = `${{triggerRect.top - dropdownRect.height - 6}}px`;
+                                        dropdown.style.top = `${{triggerRect.top - dropdownRect.height - 8}}px`;
                                         dropdown.style.transformOrigin = 'right bottom';
                                     }} else {{
                                         dropdown.style.top = `${{triggerRect.top}}px`;
@@ -448,7 +458,7 @@ pub fn DropdownMenuContent(
 
                                 case 'end-outer':
                                     if (shouldPositionAbove) {{
-                                        dropdown.style.top = `${{triggerRect.top - dropdownRect.height - 6}}px`;
+                                        dropdown.style.top = `${{triggerRect.top - dropdownRect.height - 8}}px`;
                                         dropdown.style.transformOrigin = 'left bottom';
                                     }} else {{
                                         dropdown.style.top = `${{triggerRect.top}}px`;
@@ -459,7 +469,7 @@ pub fn DropdownMenuContent(
 
                                 case 'center':
                                     if (shouldPositionAbove) {{
-                                        dropdown.style.top = `${{triggerRect.top - dropdownRect.height - 6}}px`;
+                                        dropdown.style.top = `${{triggerRect.top - dropdownRect.height - 8}}px`;
                                         dropdown.style.transformOrigin = 'center bottom';
                                     }} else {{
                                         dropdown.style.top = `${{triggerRect.bottom + 6}}px`;
@@ -473,6 +483,7 @@ pub fn DropdownMenuContent(
 
                         const openDropdown = () => {{
                             isOpen = true;
+                            dropdown.scrollTop = 0;
 
                             // Set state to open first to remove scale transform for accurate measurements
                             dropdown.setAttribute('data-state', 'open');
