@@ -5,7 +5,9 @@ use hg::ui::{
     dropdown_menu::*,
     popover::{Popover, PopoverContent, PopoverDescription, PopoverTrigger},
     sheet::{SHEET_ACTION, SHEET_CANCEL, SheetBody, SheetHeader, SheetTitle},
+    slider::Slider,
     sonner::toast_success,
+    switch::Switch,
 };
 use leptos::prelude::*;
 
@@ -16,6 +18,31 @@ pub(super) const LOCAL_PLAYER: Player = Player {
     rating: 2200,
     avatar: 5,
 };
+
+const OPPONENT_RATING_MIN: u16 = 800;
+const OPPONENT_RATING_MAX: u16 = 2600;
+const OPPONENT_RATING_STEP: u16 = 50;
+
+#[derive(Clone, Copy, PartialEq)]
+struct GameSettingsState {
+    full_variant: bool,
+    rated: bool,
+    opponent_rating: (u16, u16),
+}
+
+impl Default for GameSettingsState {
+    fn default() -> Self {
+        let current_rating = LOCAL_PLAYER.rating;
+        Self {
+            full_variant: true,
+            rated: true,
+            opponent_rating: (
+                current_rating.saturating_sub(200),
+                current_rating.saturating_add(200),
+            ),
+        }
+    }
+}
 #[component]
 fn SheetDropdown(
     label: &'static str,
@@ -62,30 +89,93 @@ fn SheetDropdown(
 }
 
 #[component]
-fn GameSettings(editing: RwSignal<bool>) -> impl IntoView {
+fn GameSettings(
+    editing: RwSignal<bool>,
+    settings: RwSignal<GameSettingsState>,
+    draft: RwSignal<GameSettingsState>,
+) -> impl IntoView {
+    let cancel = move |_| {
+        draft.set(settings.get_untracked());
+        editing.set(false);
+    };
+    let save = move |_| {
+        settings.set(draft.get_untracked());
+        editing.set(false);
+    };
+    let opponent_rating = Signal::derive(move || draft.get().opponent_rating);
+    let update_opponent_rating = Callback::new(move |range| {
+        draft.update(|state| state.opponent_rating = range);
+    });
+    let full_variant = Signal::derive(move || draft.get().full_variant);
+    let update_full_variant = Callback::new(move |checked| {
+        draft.update(|state| state.full_variant = checked);
+    });
+    let rated = Signal::derive(move || draft.get().rated);
+    let update_rated = Callback::new(move |checked| {
+        draft.update(|state| state.rated = checked);
+    });
+
     view! {
-        <div class="grid gap-2">
-            <SheetDropdown label="Variant" options=&["Full","Basic"] selected=RwSignal::new(0)/>
-            <SheetDropdown label="Mode" options=&["Rated","Casual"] selected=RwSignal::new(0)/>
-            <SheetDropdown label="Opponent rating" options=&["± 100","± 200","± 300","± 400","± 500"] selected=RwSignal::new(4)/>
+        <div class="grid gap-5">
+            <div class="grid gap-2">
+                <h3 class="text-p-base-thick">"Opponent Rating"</h3>
+                <Slider
+                    value=opponent_rating
+                    on_change=update_opponent_rating
+                    min=OPPONENT_RATING_MIN
+                    max=OPPONENT_RATING_MAX
+                    step=OPPONENT_RATING_STEP
+                    reference_value=LOCAL_PLAYER.rating
+                    aria_label="Opponent rating"
+                />
+            </div>
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 class="text-p-base-thick">"Variant"</h3>
+                    <p class="mt-1 text-[10px] leading-[1.4] text-subtle">"Choose between full and basic. Basic is a game without Mosquito, Lady Bug and the Pill Bug."</p>
+                </div>
+                <div class="flex shrink-0 items-center gap-2">
+                    <span class="text-p-base-thick">{move || if full_variant.get() { "Full" } else { "Basic" }}</span>
+                    <Switch checked=full_variant on_change=update_full_variant aria_label="Full variant"/>
+                </div>
+            </div>
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 class="text-p-base-thick">"Mode"</h3>
+                    <p class="mt-1 text-[10px] leading-[1.4] text-subtle">"Choose between rated and casual game. Casual game won’t affect your rating."</p>
+                </div>
+                <div class="flex shrink-0 items-center gap-2">
+                    <span class="text-p-base-thick">{move || if rated.get() { "Rated" } else { "Casual" }}</span>
+                    <Switch checked=rated on_change=update_rated aria_label="Rated mode"/>
+                </div>
+            </div>
         </div>
         <div class="grid gap-2">
-            <Button class=SHEET_CANCEL variant=ButtonVariant::Outline on:click=move |_|editing.set(false)>"Cancel"</Button>
-            <Unavailable label="Save" primary=true/>
+            <Button class=SHEET_CANCEL variant=ButtonVariant::Outline on:click=cancel>"Cancel"</Button>
+            <Button class=SHEET_ACTION on:click=save>"Save"</Button>
         </div>
     }
 }
 
 #[component]
-pub(super) fn Unavailable(label: &'static str, #[prop(optional)] primary: bool) -> impl IntoView {
+pub(super) fn Unavailable(
+    label: &'static str,
+    #[prop(optional)] primary: bool,
+    #[prop(optional)] icon: Option<&'static str>,
+) -> impl IntoView {
     let class = if primary {
         "h-10 w-full cursor-pointer rounded-[6px] border-0 bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 hover:text-primary-foreground"
     } else {
-        "w-full cursor-pointer rounded-[6px]"
+        "h-9 w-full cursor-pointer rounded-[6px]"
     };
     view! {
         <Popover open_on_hover=true>
-            <PopoverTrigger class=class>{label}</PopoverTrigger>
+            <PopoverTrigger class=class>
+                <span class="inline-flex items-center justify-center gap-2">
+                    {icon.map(|src| view! { <img src=src alt="" class="size-4"/> })}
+                    {label}
+                </span>
+            </PopoverTrigger>
             <PopoverContent><PopoverDescription>"This action has been disabled."</PopoverDescription></PopoverContent>
         </Popover>
     }
@@ -96,6 +186,8 @@ pub(super) fn CreateGame(publish: Callback<Challenge>, existing: Signal<bool>) -
     let dialog = NodeRef::<leptos::html::Dialog>::new();
     let editing = RwSignal::new(false);
     let clock = RwSignal::new(0usize);
+    let settings = RwSignal::new(GameSettingsState::default());
+    let settings_draft = RwSignal::new(GameSettingsState::default());
     let down = RwSignal::new(None::<i32>);
     let dismiss = move || {
         if editing.get_untracked() {
@@ -105,6 +197,7 @@ pub(super) fn CreateGame(publish: Callback<Challenge>, existing: Signal<bool>) -
         }
     };
     let create = move |_| {
+        let game_settings = settings.get_untracked();
         let message = if existing.get_untracked() {
             "Your challenge has been updated."
         } else {
@@ -114,10 +207,10 @@ pub(super) fn CreateGame(publish: Callback<Challenge>, existing: Signal<bool>) -
             player: LOCAL_PLAYER,
             created_order: 0,
             clock: CLOCKS[clock.get_untracked()],
-            full_variant: true,
-            rated: true,
+            full_variant: game_settings.full_variant,
+            rated: game_settings.rated,
             friend: false,
-            rating_range: Some(500),
+            rating_range: Some(game_settings.opponent_rating),
         });
         dismiss();
         toast_success(message);
@@ -152,7 +245,10 @@ pub(super) fn CreateGame(publish: Callback<Challenge>, existing: Signal<bool>) -
                             <div class="flex gap-2">
                                 <SheetDropdown label="Time control" options=CLOCKS selected=clock clock=true/>
                                 <button aria-label="Game settings" class="grid h-9 w-10 cursor-pointer place-items-center rounded-[6px] border hover:bg-muted"
-                                    on:click=move |_|editing.set(true)>
+                                    on:click=move |_| {
+                                        settings_draft.set(settings.get_untracked());
+                                        editing.set(true);
+                                    }>
                                     <icons::Ellipsis attr:class="rotate-90"/>
                                 </button>
                             </div>
@@ -161,12 +257,13 @@ pub(super) fn CreateGame(publish: Callback<Challenge>, existing: Signal<bool>) -
                             </Button>
                         </div>
                         <div class="grid gap-2">
-                            <Unavailable label="Play Bot"/>
-                            <Unavailable label="Tournaments"/>
-                            <Unavailable label="Custom Game"/>
+                            <Unavailable label="Play Bot" icon="assets/icons/cpu_16x16.svg"/>
+                            <Unavailable label="Play a friend" icon="assets/icons/friend_16x16.svg"/>
+                            <Unavailable label="Tournaments" icon="assets/icons/trophy_16x16.svg"/>
+                            <Unavailable label="Custom Game" icon="assets/icons/custom_16x16.svg"/>
                         </div>
                     }>
-                        <GameSettings editing/>
+                        <GameSettings editing settings draft=settings_draft/>
                     </Show>
                 </SheetBody>
             </section>

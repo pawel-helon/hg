@@ -50,7 +50,7 @@ pub struct Challenge {
     pub full_variant: bool,
     pub rated: bool,
     pub friend: bool,
-    pub rating_range: Option<u16>,
+    pub rating_range: Option<(u16, u16)>,
 }
 impl Challenge {
     pub fn variant(self) -> &'static str {
@@ -92,6 +92,7 @@ pub struct Game {
     pub players: [Player; 2],
     pub board: usize,
     pub clock: &'static str,
+    pub white_to_move: bool,
     pub full_variant: bool,
     pub rated: bool,
     pub friend: bool,
@@ -102,6 +103,7 @@ pub const GAMES: [Game; 6] = [
         players: [player("Marble", 920, 0), player("Tidepool", 980, 4)],
         board: 0,
         clock: "1+2",
+        white_to_move: true,
         full_variant: true,
         rated: true,
         friend: false,
@@ -111,6 +113,7 @@ pub const GAMES: [Game; 6] = [
         players: [PLAYERS[1], PLAYERS[2]],
         board: 1,
         clock: "3+3",
+        white_to_move: false,
         full_variant: false,
         rated: false,
         friend: true,
@@ -120,6 +123,7 @@ pub const GAMES: [Game; 6] = [
         players: [PLAYERS[6], PLAYERS[8]],
         board: 2,
         clock: "5+4",
+        white_to_move: true,
         full_variant: true,
         rated: true,
         friend: true,
@@ -129,6 +133,7 @@ pub const GAMES: [Game; 6] = [
         players: [PLAYERS[3], PLAYERS[9]],
         board: 0,
         clock: "10+10",
+        white_to_move: false,
         full_variant: false,
         rated: false,
         friend: false,
@@ -138,6 +143,7 @@ pub const GAMES: [Game; 6] = [
         players: [PLAYERS[4], PLAYERS[7]],
         board: 1,
         clock: "20+20",
+        white_to_move: true,
         full_variant: true,
         rated: true,
         friend: false,
@@ -147,6 +153,7 @@ pub const GAMES: [Game; 6] = [
         players: [PLAYERS[5], PLAYERS[0]],
         board: 2,
         clock: "Custom",
+        white_to_move: false,
         full_variant: false,
         rated: false,
         friend: true,
@@ -166,7 +173,7 @@ pub struct OngoingGame {
     pub time_control: &'static str,
 }
 
-pub const ONGOING_GAMES: [OngoingGame; 3] = [
+pub const ONGOING_GAMES: [OngoingGame; 4] = [
     OngoingGame {
         opponent: player("Jewdoka", 2200, 0),
         board: 0,
@@ -185,16 +192,26 @@ pub const ONGOING_GAMES: [OngoingGame; 3] = [
         against_human: true,
         full_variant: true,
         rated: true,
-        time_control: "Rapid",
+        time_control: "Correspondence",
     },
     OngoingGame {
         opponent: player("HappyKiwi", 2135, 2),
         board: 2,
         my_turn: true,
-        time_left_seconds: 3_600,
-        against_human: false,
+        time_left_seconds: 40,
+        against_human: true,
         full_variant: false,
         rated: false,
-        time_control: "Blitz",
+        time_control: "1+2",
     },
+    OngoingGame {
+        opponent: player("Antsy", 2112, 3),
+        board: 3,
+        my_turn: false,
+        time_left_seconds: 7_200,
+        against_human: false,
+        full_variant: true,
+        rated: true,
+        time_control: "Correspondence",
+    }
 ];

@@ -532,10 +532,28 @@ fn LiveGameSortMenu(sort: RwSignal<LiveGameSort>) -> impl IntoView {
 
 #[component]
 fn OngoingGameSortMenu(sort: RwSignal<OngoingGameSort>) -> impl IntoView {
-    let reset_sort = Callback::new(move |_| sort.set(OngoingGameSort::default()));
-    let toggle_my_turn = Callback::new(move |_| sort.update(|state| state.my_turn_first = !state.my_turn_first));
-    let toggle_time_left = Callback::new(move |_| sort.update(|state| state.time_left_first = !state.time_left_first));
-    let toggle_human = Callback::new(move |_| sort.update(|state| state.against_human_first = !state.against_human_first));
+    let reset_sort = Callback::new(move |_| {
+        sort.set(OngoingGameSort::default());
+        leptos::logging::log!("[ongoing-sort] reset to defaults");
+    });
+    let toggle_my_turn = Callback::new(move |_| {
+        sort.update(|state| {
+            state.my_turn_first = !state.my_turn_first;
+            leptos::logging::log!("[ongoing-sort] my_turn_first={}", state.my_turn_first);
+        });
+    });
+    let toggle_time_left = Callback::new(move |_| {
+        sort.update(|state| {
+            state.time_left_first = !state.time_left_first;
+            leptos::logging::log!("[ongoing-sort] time_left_first={}", state.time_left_first);
+        });
+    });
+    let toggle_human = Callback::new(move |_| {
+        sort.update(|state| {
+            state.against_human_first = !state.against_human_first;
+            leptos::logging::log!("[ongoing-sort] against_human_first={}", state.against_human_first);
+        });
+    });
 
     view! {
         <DropdownMenu align=DropdownMenuAlign::End>
@@ -616,32 +634,41 @@ fn Board(game: Game) -> impl IntoView {
         _ => "absolute max-w-none w-[159.02%] -left-[28.02%] -top-[28.02%]",
     };
     let [white, black] = game.players;
-    let time_control = match game.clock {
-        "1+2" => "Bullet",
-        "3+3" => "Blitz",
-        "5+4" => "Rapid",
-        "10+10" => "Classic",
-        "20+20" => "Correspondence",
-        _ => "Custom",
-    };
     view! {
         <div class="relative aspect-square overflow-hidden rounded-[6px] border border-border bg-[#2b221e] text-foreground">
             <img src=format!("assets/home/board{}.png", game.board) class=crop alt="Game board"/>
             <div class="absolute inset-0 bg-linear-to-b from-black/75 via-transparent to-black/80"></div>
             <div class="absolute inset-x-2 top-2 flex items-center justify-between gap-2">
                 <div class="flex min-w-0 items-center gap-1">
-                    <img class="size-8 shrink-0 rounded-full" src=format!("assets/home/player{}.png", white.avatar) alt=""/>
+                    <div class="relative size-8 shrink-0">
+                        <img class="size-full rounded-full" src=format!("assets/home/player{}.png", white.avatar) alt=""/>
+                        <span
+                            class=if game.white_to_move { "absolute -bottom-0.5 -right-0.5 size-3 rounded-full border border-background bg-[#00c853]" } else { "absolute -bottom-0.5 -right-0.5 size-3 rounded-full border border-background bg-[#a51f35]" }
+                            role="img"
+                            aria-label=if game.white_to_move { "White to move" } else { "White waiting" }
+                        ></span>
+                    </div>
                     <span class="min-w-0 text-[10px] leading-tight"><span class="block truncate font-semibold">{white.name}</span>{white.rating}</span>
                 </div>
                 <div class="flex min-w-0 items-center justify-end gap-1 text-right text-[10px] leading-tight">
                     <span class="min-w-0 truncate"><span class="block truncate font-semibold">{black.name}</span>{black.rating}</span>
-                    <img class="size-8 shrink-0 rounded-full" src=format!("assets/home/player{}.png", black.avatar) alt=""/>
+                    <div class="relative size-8 shrink-0">
+                        <img class="size-full rounded-full" src=format!("assets/home/player{}.png", black.avatar) alt=""/>
+                        <span
+                            class=if game.white_to_move { "absolute -bottom-0.5 -right-0.5 size-3 rounded-full border border-background bg-[#a51f35]" } else { "absolute -bottom-0.5 -right-0.5 size-3 rounded-full border border-background bg-[#00c853]" }
+                            role="img"
+                            aria-label=if game.white_to_move { "Black waiting" } else { "Black to move" }
+                        ></span>
+                    </div>
                 </div>
             </div>
             <div class="absolute inset-x-2 bottom-2 flex items-center gap-1 text-[10px] font-medium">
                 <Chip size=ChipSize::Small>{if game.full_variant { "Full" } else { "Basic" }}</Chip>
                 <Chip size=ChipSize::Small>{if game.rated { "Rated" } else { "Casual" }}</Chip>
-                <Chip size=ChipSize::Small>{time_control}</Chip>
+                <Chip size=ChipSize::Small class="gap-1">
+                    <ClockIcon clock=game.clock class="size-3"/>
+                    {game.clock}
+                </Chip>
             </div>
         </div>
     }
@@ -655,12 +682,15 @@ fn OngoingGameCard(game: OngoingGame) -> impl IntoView {
         1 => "absolute max-w-none w-[104.69%] -left-[2.82%] -top-[7.2%]",
         _ => "absolute max-w-none w-[159.02%] -left-[28.02%] -top-[28.02%]",
     };
-    let hours = game.time_left_seconds / 3600;
-    let minutes = (game.time_left_seconds % 3600) / 60;
-    let time_left = if hours > 0 {
-        format!("{hours}:{minutes:02}h")
+    let time_left = if game.time_left_seconds >= 3600 {
+        let hours = game.time_left_seconds / 3600;
+        let minutes = (game.time_left_seconds % 3600) / 60;
+        let hour_label = if hours == 1 { "hour" } else { "hours" };
+        format!("{hours} {hour_label} {minutes} min")
     } else {
-        format!("{minutes}m")
+        let minutes = game.time_left_seconds / 60;
+        let seconds = game.time_left_seconds % 60;
+        format!("{minutes} min {seconds} sec")
     };
 
     view! {
@@ -673,25 +703,23 @@ fn OngoingGameCard(game: OngoingGame) -> impl IntoView {
                     <span class="min-w-0 text-[10px] leading-tight"><span class="block truncate font-semibold">{opponent.name}</span>{opponent.rating}</span>
                 </div>
                 <div class="flex shrink-0 items-center gap-1 text-[10px] font-medium">
-                    <Chip size=ChipSize::Small class=if game.my_turn { "bg-[#00c853] text-black" } else { "bg-[#a51f35] text-white" }>
-                        {if game.my_turn { "My turn" } else { "Their turn" }}
-                    </Chip>
-                    <Chip size=ChipSize::Small class="gap-1 px-2">
-                        <svg class="size-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true">
-                            <circle cx="6" cy="6.5" r="4.25"/><path d="M6 4v2.5l1.6 1"/><path d="M4.5 1.5h3"/>
-                        </svg>
+                    <Chip size=ChipSize::Small class=if game.my_turn { "gap-1 bg-[#00c853] px-2 text-black" } else { "gap-1 bg-[#a51f35] px-2 text-white" }>
+                        <img
+                            class="size-3"
+                            src=if game.my_turn { "assets/icons/alarm-clock-black.svg" } else { "assets/icons/alarm-clock-white.svg" }
+                            alt=""
+                        />
                         {time_left}
-                    </Chip>
-                    <Chip size=ChipSize::Small class="gap-1 px-2">
-                        <img class="size-3" src=if game.against_human { "assets/icons/user.svg" } else { "assets/icons/cpu.svg" } alt=""/>
-                        {if game.against_human { "human" } else { "bot" }}
                     </Chip>
                 </div>
             </div>
             <div class="absolute inset-x-2 bottom-2 flex items-center gap-1 text-[10px] font-medium">
                 <Chip size=ChipSize::Small>{if game.full_variant { "Full" } else { "Basic" }}</Chip>
                 <Chip size=ChipSize::Small>{if game.rated { "Rated" } else { "Casual" }}</Chip>
-                <Chip size=ChipSize::Small>{game.time_control}</Chip>
+                <Chip size=ChipSize::Small class="gap-1">
+                    <ClockIcon clock=game.time_control class="size-3"/>
+                    {game.time_control}
+                </Chip>
             </div>
         </div>
     }
@@ -830,19 +858,48 @@ pub fn Home() -> impl IntoView {
     let ongoing_games = Memo::new(move |_| {
         let mut list = ONGOING_GAMES.to_vec();
         let sort_state = ongoing_game_sort.get();
+        let summarize = |games: &[OngoingGame]| {
+            games
+                .iter()
+                .map(|game| {
+                    format!(
+                        "{} (human={}, my_turn={}, time_left={}s)",
+                        game.opponent.name,
+                        game.against_human,
+                        game.my_turn,
+                        game.time_left_seconds,
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join(" -> ")
+        };
+        leptos::logging::log!(
+            "[ongoing-sort] recompute: against_human_first={}, my_turn_first={}, time_left_first={}",
+            sort_state.against_human_first,
+            sort_state.my_turn_first,
+            sort_state.time_left_first,
+        );
+        leptos::logging::log!("[ongoing-sort] before: {}", summarize(&list));
         list.sort_by(|left, right| {
             let mut order = Ordering::Equal;
-            if sort_state.against_human_first {
-                order = right.against_human.cmp(&left.against_human);
-            }
-            if order == Ordering::Equal && sort_state.my_turn_first {
+            if sort_state.my_turn_first {
                 order = right.my_turn.cmp(&left.my_turn);
             }
             if order == Ordering::Equal && sort_state.time_left_first {
                 order = left.time_left_seconds.cmp(&right.time_left_seconds);
             }
+            if order == Ordering::Equal && sort_state.against_human_first {
+                order = right.against_human.cmp(&left.against_human);
+            }
+            leptos::logging::log!(
+                "[ongoing-sort] compare {} vs {} => {:?}",
+                left.opponent.name,
+                right.opponent.name,
+                order,
+            );
             order
         });
+        leptos::logging::log!("[ongoing-sort] after: {}", summarize(&list));
         list
     });
     let last = move || rows.get().len().saturating_sub(1) / 5;
@@ -881,10 +938,13 @@ pub fn Home() -> impl IntoView {
         </div>
         <Carousel class="-mr-3 md:mr-0">
             <CarouselContent class="ml-0 gap-3">
-                {move || ongoing_games.get().into_iter().map(|game| view! {
-                    <CarouselItem class="max-w-[300px] basis-[300px] pl-0">
-                        <OngoingGameCard game/>
-                    </CarouselItem>
+                {move || ongoing_games.get().into_iter().map(|game| {
+                    leptos::logging::log!("[ongoing-sort] render card: {}", game.opponent.name);
+                    view! {
+                        <CarouselItem class="max-w-[300px] basis-[300px] pl-0">
+                            <OngoingGameCard game/>
+                        </CarouselItem>
+                    }
                 }).collect_view()}
             </CarouselContent>
             <CarouselPrevious class="left-2 hidden md:flex disabled:hidden"/>
@@ -939,7 +999,7 @@ pub fn Home() -> impl IntoView {
     <SheetBody>
     {move||match overlay.panel.get(){
     Panel::Challenge(item) if item.player==LOCAL_PLAYER =>view!{
-        <p>{format!("Full Â· {} Â· {} Â· Opponent rating Â±{}",item.mode(),item.clock,item.rating_range.unwrap_or(500))}</p>
+        <p>{format!("{} · {} · {} · Opponent rating {}",item.variant(),item.mode(),item.clock,item.rating_range.map(|(minimum, maximum)| format!("{minimum}–{maximum}")).unwrap_or_else(|| "±500".to_owned()))}</p>
         <Button class=SHEET_ACTION variant=ButtonVariant::Outline on:click=move |_| {
             items.update(|list| list.retain(|c| c.player!=LOCAL_PLAYER));
             overlay.close();

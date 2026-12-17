@@ -9,4 +9,6 @@ pub mod pagination;
 pub mod popover;
 pub mod separator;
 pub mod sheet;
+pub mod slider;
 pub mod sonner;
+pub mod switch;
