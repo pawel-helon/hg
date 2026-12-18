@@ -105,7 +105,7 @@ pub fn Community() -> impl IntoView {
                 <div class="flex h-8 items-center justify-between">
                     <h1 id="community-news-title" class="text-h3 text-heading">"News"</h1>
                     <button type="button" aria-label="Reverse news order" on:click=move |_| news_reversed.update(|value| *value = !*value)
-                        class="grid size-8 cursor-pointer place-items-center rounded-lg border border-border hover:bg-muted"
+                        class="grid h-[32px] w-[32px] min-h-[32px] min-w-[32px] cursor-pointer place-items-center rounded-lg border border-border hover:bg-muted"
                         class:rotate-180=move || news_reversed.get()>
                         <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M5 14V2L2 5M5 2l3 3m3-3v12l-3-3m3 3 3-3"/>
@@ -125,7 +125,7 @@ pub fn Community() -> impl IntoView {
             </section>
             <section id="players" aria-labelledby="community-players-title" class="mt-7 text-p-base-thick">
                 <h2 id="community-players-title" class="h-8 text-h3 text-heading">"Players"</h2>
-                <div class="mt-2 flex h-9 items-center justify-between gap-2">
+                <div class="mt-2 flex h-[36px] items-center justify-between gap-2">
                     <label class="relative flex min-w-0 flex-1 items-center gap-2" hidden=move || top.get()>
                         <svg class="size-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                             <circle cx="11" cy="11" r="8"/><path d="m17 17 4 4"/>
@@ -135,7 +135,7 @@ pub fn Community() -> impl IntoView {
                         <span aria-hidden="true" class="pointer-events-none absolute left-8 hidden max-[374px]:peer-placeholder-shown:block">"Search"</span>
                     </label>
                     <button hidden=move || top.get() aria-label="Sort online players by rating"
-                        class="grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg border border-border hover:bg-muted"
+                        class="grid h-[32px] w-[32px] min-h-[32px] min-w-[32px] shrink-0 cursor-pointer place-items-center rounded-lg border border-border hover:bg-muted"
                         class:bg-muted=move || sort.get()!=Sort::Original on:click=cycle_sort>
                         <svg class="size-4" class:rotate-180=move || sort.get()==Sort::Lowest viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M5 14V2L2 5M5 2l3 3m3-3v12l-3-3m3 3 3-3"/>
@@ -143,7 +143,7 @@ pub fn Community() -> impl IntoView {
                     </button>
                     <div hidden=move || !top.get() class="shrink-0">
                         <DropdownMenu native=true>
-                            <DropdownMenuTrigger attr:aria-label="Time control" class="h-8 min-w-20 cursor-pointer gap-1 rounded-[8px] border-border bg-transparent px-[5px] py-0 text-p-base-thick">
+                            <DropdownMenuTrigger attr:aria-label="Time control" class="h-[32px] min-h-[32px] min-w-20 cursor-pointer gap-1 rounded-[8px] border-border bg-transparent px-[5px] py-0 text-p-base-thick">
                                 {move || TIME_CONTROLS[control.get()]}
                                 <icons::ChevronDown size=24 attr:class="size-6"/>
                             </DropdownMenuTrigger>
@@ -156,9 +156,9 @@ pub fn Community() -> impl IntoView {
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </div>
-                    <div class="grid h-9 w-[113px] shrink-0 grid-cols-[47px_62px] rounded-[8px] border border-border p-px" role="group" aria-label="Player list">
+                    <div class="grid h-[32px] w-[113px] shrink-0 grid-cols-[47px_62px] rounded-[8px] border-0 bg-transparent p-0.5 ring-1 ring-border" role="group" aria-label="Player list">
                         {[(true,"Top"),(false,"Online")].map(|(ranked,label)| view! {
-                            <button type="button" class="cursor-pointer rounded-[6px] aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                            <button type="button" class="h-7 cursor-pointer rounded-[6px] px-2.5 aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                                 aria-pressed=move || (top.get()==ranked).to_string()
                                 on:click=move |_| top.set(ranked)>{label}</button>
                         }).collect_view()}
@@ -169,9 +169,10 @@ pub fn Community() -> impl IntoView {
                         let ranked = top.get();
                         players.get().into_iter().enumerate().map(|(i,p)| view! {
                             <li class="flex min-h-[52px] items-center gap-2 border-b border-border py-2">
-                                {ranked.then(|| view! {<span class="grid size-8 shrink-0 place-items-center rounded-lg border border-border">{i+1}</span>})}
                                 <img class="size-9 shrink-0 rounded-full" src=format!("assets/home/player{}.png",p.avatar) alt=""/>
-                                <span class="mr-auto min-w-0 truncate">{p.name}</span><span>{p.rating}</span>
+                                <span class="mr-auto min-w-0 truncate">{p.name}</span>
+                                <span>{p.rating}</span>
+                                {ranked.then(|| view! {<span class="grid size-8 shrink-0 place-items-center rounded-lg border border-border">{i+1}</span>})}
                             </li>
                         }).collect_view()
                     }}

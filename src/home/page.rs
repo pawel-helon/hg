@@ -284,7 +284,7 @@ fn SortMenu(sort: RwSignal<ChallengeSort>, page: RwSignal<usize>) -> impl IntoVi
     view! {
         <DropdownMenu align=DropdownMenuAlign::End>
             <DropdownMenuTrigger
-                class="grid size-8 cursor-pointer place-items-center rounded-lg border hover:bg-muted"
+                class="control-32 grid cursor-pointer place-items-center rounded-lg border hover:bg-muted"
                 attr:aria-label="Sort challenges"
             >
                 <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14V2L2 5M5 2l3 3m3-3v12l-3-3m3 3 3-3"/></svg>
@@ -354,7 +354,7 @@ fn FilterMenu(filters: RwSignal<ChallengeFilters>, page: RwSignal<usize>) -> imp
     view! {
         <DropdownMenu align=DropdownMenuAlign::End>
             <DropdownMenuTrigger
-                class="grid size-8 cursor-pointer place-items-center rounded-lg border hover:bg-muted"
+                class="control-32 grid cursor-pointer place-items-center rounded-lg border hover:bg-muted"
                 attr:aria-label="Filter challenges"
             >
                 <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true">
@@ -470,7 +470,7 @@ fn LiveGameFilterMenu(filters: RwSignal<LiveGameFilters>, page: RwSignal<usize>)
     });
     view! {
         <DropdownMenu align=DropdownMenuAlign::End>
-            <DropdownMenuTrigger class="grid size-8 cursor-pointer place-items-center rounded-lg border hover:bg-muted" attr:aria-label="Filter live games">
+            <DropdownMenuTrigger class="control-32 grid cursor-pointer place-items-center rounded-lg border hover:bg-muted" attr:aria-label="Filter live games">
                 <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 2h13v1L9 9v5l-2-1V9L1.5 3Z"/></svg>
             </DropdownMenuTrigger>
             <DropdownMenuContent class="w-[192px] max-h-[calc(100dvh-2rem)] overflow-y-auto scrollbar-themed rounded-[6px] border border-border bg-background p-0 text-foreground shadow-[0_4px_4px_rgb(0_0_0/0.25)]">
@@ -513,7 +513,7 @@ fn LiveGameSortMenu(sort: RwSignal<LiveGameSort>) -> impl IntoView {
     let reset_sort = Callback::new(move |_| sort.set(LiveGameSort::default()));
     view! {
         <DropdownMenu align=DropdownMenuAlign::End>
-            <DropdownMenuTrigger class="grid size-8 cursor-pointer place-items-center rounded-lg border hover:bg-muted" attr:aria-label="Sort live games">
+            <DropdownMenuTrigger class="control-32 grid cursor-pointer place-items-center rounded-lg border hover:bg-muted" attr:aria-label="Sort live games">
                 <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14V2L2 5M5 2l3 3m3-3v12l-3-3m3 3 3-3"/></svg>
             </DropdownMenuTrigger>
             <DropdownMenuContent class="w-[192px] max-h-[calc(100dvh-2rem)] overflow-y-auto scrollbar-themed rounded-[6px] border border-border bg-background p-0 text-foreground shadow-[0_4px_4px_rgb(0_0_0/0.25)]">
@@ -558,7 +558,7 @@ fn OngoingGameSortMenu(sort: RwSignal<OngoingGameSort>) -> impl IntoView {
 
     view! {
         <DropdownMenu align=DropdownMenuAlign::End>
-            <DropdownMenuTrigger class="grid size-8 cursor-pointer place-items-center rounded-lg border hover:bg-muted" attr:aria-label="Sort ongoing games">
+            <DropdownMenuTrigger class="control-32 grid cursor-pointer place-items-center rounded-lg border hover:bg-muted" attr:aria-label="Sort ongoing games">
                 <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14V2L2 5M5 2l3 3m3-3v12l-3-3m3 3 3-3"/></svg>
             </DropdownMenuTrigger>
             <DropdownMenuContent class="w-[192px] max-h-[calc(100dvh-2rem)] overflow-y-auto scrollbar-themed rounded-[6px] border border-border bg-background p-0 text-foreground shadow-[0_4px_4px_rgb(0_0_0/0.25)]">
@@ -626,18 +626,26 @@ fn ChallengeRow(item: Challenge, overlay: Overlay) -> impl IntoView {
     </div>}
 }
 
-#[component]
-fn Board(game: Game) -> impl IntoView {
-    // Scale each original image to the crop used in Figma's 220px game frame.
-    let crop = match game.board {
+fn board_crop(board: usize) -> &'static str {
+    match board {
         0 => "absolute max-w-none w-[123.39%] -left-[7.76%] -top-[1.29%] scale-[1.2]",
         1 => "absolute max-w-none w-[104.69%] -left-[2.82%] -top-[7.2%] scale-[1.2]",
         _ => "absolute max-w-none w-[159.02%] -left-[28.02%] -top-[28.02%] scale-[1.2]",
-    };
+    }
+}
+
+#[component]
+pub(crate) fn BoardThumbnail(board: usize, #[prop(optional, into)] class: String) -> impl IntoView {
+    let class = format!("{} {class}", board_crop(board));
+    view! { <img class=class src=format!("assets/home/board{}.png", board) alt="Game board"/> }
+}
+
+#[component]
+fn Board(game: Game) -> impl IntoView {
     let [white, black] = game.players;
     view! {
         <div class="relative aspect-square overflow-hidden rounded-[6px] border border-border bg-[#2b221e] text-foreground">
-            <img src=format!("assets/home/board{}.png", game.board) class=crop alt="Game board"/>
+            <BoardThumbnail board=game.board/>
             <div class="absolute inset-x-2 top-2 flex items-center justify-between gap-2">
                 <div class="flex min-w-0 items-center gap-1">
                     <div class="relative size-8 shrink-0">
@@ -677,11 +685,6 @@ fn Board(game: Game) -> impl IntoView {
 #[component]
 fn OngoingGameCard(game: OngoingGame) -> impl IntoView {
     let opponent = game.opponent;
-    let crop = match game.board {
-        0 => "absolute max-w-none w-[123.39%] -left-[7.76%] -top-[1.29%] scale-[1.2]",
-        1 => "absolute max-w-none w-[104.69%] -left-[2.82%] -top-[7.2%] scale-[1.2]",
-        _ => "absolute max-w-none w-[159.02%] -left-[28.02%] -top-[28.02%] scale-[1.2]",
-    };
     let time_left = if game.time_left_seconds >= 3600 {
         let hours = game.time_left_seconds / 3600;
         let minutes = (game.time_left_seconds % 3600) / 60;
@@ -695,7 +698,7 @@ fn OngoingGameCard(game: OngoingGame) -> impl IntoView {
 
     view! {
         <div class="relative aspect-square overflow-hidden rounded-[6px] border border-border bg-[#2b221e] text-foreground">
-            <img class=crop src=format!("assets/home/board{}.png", game.board) alt="Game board"/>
+            <BoardThumbnail board=game.board/>
             <div class="absolute inset-x-2 top-2 flex items-center justify-between gap-1">
                 <div class="flex min-w-0 items-center gap-1.5">
                     <img class="size-8 shrink-0 rounded-full" src=format!("assets/home/player{}.png", opponent.avatar) alt=""/>
@@ -920,7 +923,7 @@ pub fn Home() -> impl IntoView {
     view! {
     <main class="mx-auto max-w-3xl px-3 pb-16">
     <SiteHeader/>
-    <section class="mt-2">
+    <section class="mt-8">
         <div class="mb-3 flex items-center gap-2">
             <h1 class="mr-auto pl-[3px] text-h3 text-heading">"My Ongoing Games"</h1>
             <OngoingGameSortMenu sort=ongoing_game_sort/>

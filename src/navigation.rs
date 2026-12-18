@@ -154,9 +154,9 @@ pub fn SiteFooter() -> impl IntoView {
 #[component]
 pub fn SectionPage(active: Memo<Tab>) -> impl IntoView {
     view! {
-        <main hidden=move || matches!(active.get(), Tab::Home | Tab::Community) class="mx-auto max-w-3xl px-3 pb-16">
+        <main hidden=move || matches!(active.get(), Tab::Home | Tab::Community | Tab::MyGames) class="mx-auto max-w-3xl px-3 pb-16">
             <SiteHeader/>
-            <h1 class="mb-5 flex items-center gap-2 text-h3">
+            <h1 class="mt-8 mb-5 flex items-center gap-2 text-h3">
                 {move || active.get().to_string()}
             </h1>
             {move || match active.get() {
@@ -166,7 +166,7 @@ pub fn SectionPage(active: Memo<Tab>) -> impl IntoView {
                     <p class="mt-3">"Blitz (5+4) gives each player five minutes plus four seconds per move. Bullet (1+2) gives one minute plus two seconds per move."</p>
                 }.into_any(),
                 Tab::Tournaments => view! { <p>"No tournaments scheduled."</p> }.into_any(),
-                Tab::MyGames => view! { <p>"Your games will appear here."</p> }.into_any(),
+                Tab::MyGames => ().into_any(),
             }}
         </main>
     }

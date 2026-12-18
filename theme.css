@@ -2,6 +2,15 @@
 @import "./src/ui/sonner.css";
 @source "./index.html";
 
+.control-32 {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  box-sizing: border-box;
+  flex: none;
+}
+
 .sheet-dropdown {
   margin: auto;
   width: min(90vw, 28rem);
