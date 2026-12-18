@@ -630,15 +630,14 @@ fn ChallengeRow(item: Challenge, overlay: Overlay) -> impl IntoView {
 fn Board(game: Game) -> impl IntoView {
     // Scale each original image to the crop used in Figma's 220px game frame.
     let crop = match game.board {
-        0 => "absolute max-w-none w-[123.39%] -left-[7.76%] -top-[1.29%]",
-        1 => "absolute max-w-none w-[104.69%] -left-[2.82%] -top-[7.2%]",
-        _ => "absolute max-w-none w-[159.02%] -left-[28.02%] -top-[28.02%]",
+        0 => "absolute max-w-none w-[123.39%] -left-[7.76%] -top-[1.29%] scale-[1.2]",
+        1 => "absolute max-w-none w-[104.69%] -left-[2.82%] -top-[7.2%] scale-[1.2]",
+        _ => "absolute max-w-none w-[159.02%] -left-[28.02%] -top-[28.02%] scale-[1.2]",
     };
     let [white, black] = game.players;
     view! {
         <div class="relative aspect-square overflow-hidden rounded-[6px] border border-border bg-[#2b221e] text-foreground">
             <img src=format!("assets/home/board{}.png", game.board) class=crop alt="Game board"/>
-            <div class="absolute inset-0 bg-linear-to-b from-black/75 via-transparent to-black/80"></div>
             <div class="absolute inset-x-2 top-2 flex items-center justify-between gap-2">
                 <div class="flex min-w-0 items-center gap-1">
                     <div class="relative size-8 shrink-0">
@@ -679,9 +678,9 @@ fn Board(game: Game) -> impl IntoView {
 fn OngoingGameCard(game: OngoingGame) -> impl IntoView {
     let opponent = game.opponent;
     let crop = match game.board {
-        0 => "absolute max-w-none w-[123.39%] -left-[7.76%] -top-[1.29%]",
-        1 => "absolute max-w-none w-[104.69%] -left-[2.82%] -top-[7.2%]",
-        _ => "absolute max-w-none w-[159.02%] -left-[28.02%] -top-[28.02%]",
+        0 => "absolute max-w-none w-[123.39%] -left-[7.76%] -top-[1.29%] scale-[1.2]",
+        1 => "absolute max-w-none w-[104.69%] -left-[2.82%] -top-[7.2%] scale-[1.2]",
+        _ => "absolute max-w-none w-[159.02%] -left-[28.02%] -top-[28.02%] scale-[1.2]",
     };
     let time_left = if game.time_left_seconds >= 3600 {
         let hours = game.time_left_seconds / 3600;
@@ -697,7 +696,6 @@ fn OngoingGameCard(game: OngoingGame) -> impl IntoView {
     view! {
         <div class="relative aspect-square overflow-hidden rounded-[6px] border border-border bg-[#2b221e] text-foreground">
             <img class=crop src=format!("assets/home/board{}.png", game.board) alt="Game board"/>
-            <div class="absolute inset-0 bg-linear-to-b from-black/75 via-transparent to-black/80"></div>
             <div class="absolute inset-x-2 top-2 flex items-center justify-between gap-1">
                 <div class="flex min-w-0 items-center gap-1.5">
                     <img class="size-8 shrink-0 rounded-full" src=format!("assets/home/player{}.png", opponent.avatar) alt=""/>
