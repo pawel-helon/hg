@@ -3,6 +3,7 @@ use hg::ui::dropdown_menu::{
     DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem,
     DropdownMenuTrigger,
 };
+use crate::navigation::SiteHeader;
 use hg::ui::input::{Input, InputType};
 use leptos::prelude::*;
 
@@ -78,8 +79,8 @@ pub fn Community() -> impl IntoView {
     };
     view! {
         <main class="mx-auto max-w-3xl px-3 pb-5">
-            <header class="mb-8 flex h-16 items-center">
-                <a href="?" aria-label="HG Home"><img class="size-10" src="assets/logo.svg" alt=""/></a>
+            <SiteHeader/>
+            <header class="sr-only">
                 <h1 class="sr-only">"Community"</h1>
             </header>
             <DiscordCard/>

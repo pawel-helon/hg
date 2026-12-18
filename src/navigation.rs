@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 use leptos_router::hooks::use_location;
 use strum::Display;
+use hg::ui::dropdown_menu::{DropdownMenu, DropdownMenuAction, DropdownMenuAlign, DropdownMenuContent, DropdownMenuTrigger};
 
 #[derive(Clone, Copy, PartialEq, Eq, Display)]
 pub enum Tab {
@@ -8,7 +9,7 @@ pub enum Tab {
     Community,
     Learn,
     Tournaments,
-    Account,
+    MyGames,
 }
 
 impl Tab {
@@ -17,11 +18,27 @@ impl Tab {
         Self::Community,
         Self::Learn,
         Self::Tournaments,
-        Self::Account,
+        Self::MyGames,
     ];
 
     fn slug(self) -> String {
-        self.to_string().to_ascii_lowercase()
+        match self {
+            Self::MyGames => "my-games".to_owned(),
+            _ => self.to_string().to_ascii_lowercase(),
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::MyGames => "My Games",
+            _ => match self {
+                Self::Home => "Home",
+                Self::Community => "Community",
+                Self::Learn => "Learn",
+                Self::Tournaments => "Tournaments",
+                Self::MyGames => unreachable!(),
+            },
+        }
     }
 
     pub fn current() -> Memo<Self> {
@@ -39,6 +56,25 @@ impl Tab {
 }
 
 #[component]
+pub fn SiteHeader() -> impl IntoView {
+    view! {
+        <header class="flex h-[60px] items-center justify-between p-0">
+            <a href="?" aria-label="HiveGame home" class="inline-flex items-center rounded focus-visible:outline-2 focus-visible:outline-ring">
+                <img class="h-9 w-[66px]" src="assets/hive_logo.svg" alt="HiveGame"/>
+            </a>
+            <DropdownMenu align=DropdownMenuAlign::End>
+                <DropdownMenuTrigger class="size-9 cursor-pointer rounded-full border-0 bg-transparent p-0 hover:opacity-80" attr:aria-label="Open account menu">
+                    <img class="size-9 rounded-full object-cover" src="assets/avatar.png" alt=""/>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent class="border-border bg-background text-foreground">
+                    <DropdownMenuAction href="?tab=my-games" class="rounded px-3 py-2">"My Games"</DropdownMenuAction>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </header>
+    }
+}
+
+#[component]
 pub fn BottomNav(active: Memo<Tab>) -> impl IntoView {
     view! {
         <nav aria-label="Main" class="fixed inset-x-0 bottom-0 z-30 h-[var(--nav-height)] bg-background shadow-[0_-4px_8px_rgb(0_0_0/0.25)]">
@@ -49,13 +85,14 @@ pub fn BottomNav(active: Memo<Tab>) -> impl IntoView {
                     let href = if tab == Tab::Home { "?".to_owned() } else { format!("?tab={slug}") };
                     let icon = move || {
                         let style = if selected() { "filled" } else { "outlined" };
-                        format!("assets/icons/nav/{slug}-{style}.svg")
+                        let icon_name = if tab == Tab::MyGames { "swords" } else { &slug };
+                        format!("assets/icons/nav/{icon_name}-{style}.svg")
                     };
                     view! {
                         <a href=href aria-current=move || selected().then_some("page")
                             class="flex flex-col items-center justify-center rounded-lg text-caption hover:bg-background-hover focus-visible:outline-2 focus-visible:outline-ring">
                             <img class="size-6" src=icon alt=""/>
-                            {tab.to_string()}
+                            {tab.label()}
                         </a>
                     }
                 }).collect_view()}
@@ -117,9 +154,9 @@ pub fn SiteFooter() -> impl IntoView {
 #[component]
 pub fn SectionPage(active: Memo<Tab>) -> impl IntoView {
     view! {
-        <main hidden=move || matches!(active.get(), Tab::Home | Tab::Community) class="mx-auto max-w-3xl p-4">
+        <main hidden=move || matches!(active.get(), Tab::Home | Tab::Community) class="mx-auto max-w-3xl px-3 pb-16">
+            <SiteHeader/>
             <h1 class="mb-5 flex items-center gap-2 text-h3">
-                <img class="size-6" src="assets/logo.svg" alt="HG"/>
                 {move || active.get().to_string()}
             </h1>
             {move || match active.get() {
@@ -129,7 +166,7 @@ pub fn SectionPage(active: Memo<Tab>) -> impl IntoView {
                     <p class="mt-3">"Blitz (5+4) gives each player five minutes plus four seconds per move. Bullet (1+2) gives one minute plus two seconds per move."</p>
                 }.into_any(),
                 Tab::Tournaments => view! { <p>"No tournaments scheduled."</p> }.into_any(),
-                Tab::Account => view! { <p>"Local player · Rating 1500"</p> }.into_any(),
+                Tab::MyGames => view! { <p>"Your games will appear here."</p> }.into_any(),
             }}
         </main>
     }

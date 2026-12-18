@@ -1,5 +1,6 @@
 use super::clock_icon::ClockIcon;
 use super::create::{self, CreateGame, LOCAL_PLAYER};
+use crate::navigation::SiteHeader;
 use crate::sample::*;
 use std::cmp::Ordering;
 use hg::ui::{
@@ -920,17 +921,7 @@ pub fn Home() -> impl IntoView {
     let dialog = overlay.node;
     view! {
     <main class="mx-auto max-w-3xl px-3 pb-16">
-    <header class="flex items-start justify-between py-3">
-    <a href="?" aria-label="HG Home"><img class="size-10" src="assets/logo.svg" alt=""/></a>
-    <Popover align=PopoverAlign::End open_on_hover=true>
-        <PopoverTrigger class="w-9 cursor-pointer rounded-[10px] p-0 hover:bg-muted" attr:aria-label="Menu">
-            <svg class="size-4" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 3h10M3 8h10M3 13h10"/></svg>
-        </PopoverTrigger>
-        <PopoverContent>
-            <PopoverDescription>"This action has been disabled."</PopoverDescription>
-        </PopoverContent>
-    </Popover>
-    </header>
+    <SiteHeader/>
     <section class="mt-2">
         <div class="mb-3 flex items-center gap-2">
             <h1 class="mr-auto pl-[3px] text-h3 text-heading">"My Ongoing Games"</h1>
